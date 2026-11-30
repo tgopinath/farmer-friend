@@ -683,11 +683,15 @@ function route() {
     else html = viewFarm();
   }
   else if (a === 'settings') { html = viewSettings(); }
+  else if (a === 'profile') { html = viewProfile(); after = bindProfile; }
   else html = notFound();
   app.innerHTML = html;
   bindMedia();
-  document.querySelectorAll('.tabs a').forEach(x => x.classList.toggle('on', x.dataset.tab === tab));
+  document.querySelectorAll('.tabs a').forEach(x => { const on = x.dataset.tab === tab; x.classList.toggle('on', on); on ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'); });
+  renderSideSub(a, b, tab);
   document.querySelector('.settings-btn')?.classList.toggle('on', a === 'settings');
+  document.querySelector('.profile-btn')?.classList.toggle('on', a === 'profile');
+  if (typeof updateProfileChip === 'function') updateProfileChip();
   document.title = pageTitle(a, b, c, tab);
   if (m3.enabled) {
     m3.setTitle(document.title.replace(/ · FarmerFriend$/, ''));
@@ -699,13 +703,36 @@ function route() {
   after && after();
   if (!(a === 'seasons' && b === 'month')) window.scrollTo(0, 0);
 }
+// Sidebar (wide screens): the open section lists its own pages under its name.
+function sideSubItems(tab) {
+  if (tab === 'crops') return [['crops', '#/crops', L.cropsNav.crops], ['seasons', '#/seasons', L.cropsNav.seasons], ['compost', '#/organic', L.cropsNav.compost]];
+  if (tab === 'water') return [['today', '#/water', L.w.nav.today], ['fields', '#/water/fields', L.w.nav.fields], ['rain', '#/water/rain', L.w.nav.rain], ['use', '#/water/use', L.w.nav.use]];
+  if (tab === 'drying') return [['today', '#/drying', L.d.nav.today], ['materials', '#/drying/materials', L.d.nav.materials], ['plan', '#/drying/plan', L.d.nav.plan], ['guide', '#/drying/guide', L.d.nav.guide]];
+  if (tab === 'farm') return [['overview', '#/farm', L.f.nav.overview], ['animals', '#/farm/animals', L.f.nav.animals], ['money', '#/farm/money', L.f.nav.money], ['stock', '#/farm/stock', L.f.nav.stock], ['health', '#/farm/health', L.f.nav.health]];
+  return [];
+}
+function sideSubOn(a, b, tab) {
+  if (tab === 'crops') return a === 'seasons' ? 'seasons' : a === 'organic' || a === 'compost' ? 'compost' : 'crops';
+  if (tab === 'water') return b === 'field' ? 'fields' : b || 'today';
+  if (tab === 'drying') return b === 'm' ? 'materials' : b || 'today';
+  if (tab === 'farm') return b === 'animal' ? 'animals' : b || 'overview';
+  return '';
+}
+function renderSideSub(a, b, tab) {
+  document.querySelectorAll('.side-sub').forEach(el => {
+    if (el.dataset.for !== tab) { el.innerHTML = ''; return; }
+    const on = sideSubOn(a, b, tab);
+    el.innerHTML = sideSubItems(tab).map(([k, href, text]) =>
+      `<a href="${href}" class="${k === on ? 'on' : ''}"${k === on ? ' aria-current="page"' : ''}>${esc(text)}</a>`).join('');
+  });
+}
 // Where Back goes from a detail page, and the label of that parent.
 function upOf(a, b, c) {
   const T = L.tabs;
   if (a === 'crop' || a === 'plant') return ['#/crops', T.crops];
   if (a === 'organic' && b) return ['#/organic', L.cropsNav.compost];
   if (a === 'seasons' || a === 'organic' || a === 'compost') return ['#/crops', T.crops];
-  if (a === 'sources' || a === 'settings') return ['#/', T.home];
+  if (a === 'sources' || a === 'settings' || a === 'profile') return ['#/', T.home];
   if (a === 'water' && b === 'field') return ['#/water', T.water];
   if (a === 'water' && b) return ['#/water', T.water];
   if (a === 'drying' && b === 'm') return ['#/drying/materials', L.d.nav.materials];
@@ -727,6 +754,7 @@ function pageTitle(a, b, c, tab) {
   if (a === 'seasons') return L.titles.seasons + app;
   if (a === 'organic' || a === 'compost') return L.titles.compost + app;
   if (a === 'settings') return L.titles.settings + app;
+  if (a === 'profile') return L.titles.profile + app;
   if (a === 'sources') return L.repTitle + app;
   return tab && tab !== 'home' ? L.titles[tab] + app : 'FarmerFriend';
 }
@@ -849,10 +877,10 @@ const TAB_IDS = ['home', 'crops', 'water', 'drying', 'farm'];
 const TAB_HREF = { home: '#/', crops: '#/crops', water: '#/water', drying: '#/drying', farm: '#/farm' };
 const m3Actions = () => [
   { id: 'm3Place', icon: 'location_on', label: L.placeTitle, onClick: () => $('#placeBtn').click() },
-  { id: 'm3Lang', text: LANG === 'ta' ? 'EN' : 'த', lang: LANG === 'ta' ? 'en' : 'ta', label: L.langLabel, onClick: () => $('#langBtn').click() },
+  { id: 'm3Profile', icon: 'account_circle', label: L.titles.profile, href: '#/profile' },
   { id: 'm3Settings', icon: 'settings', label: L.titles.settings, href: '#/settings' },
 ];
-const M3_ICON = { home: 'wb_sunny', crops: 'eco', water: 'water_drop', drying: 'solar_power', farm: 'agriculture' };
+const M3_ICON = { home: 'dashboard', crops: 'eco', water: 'water_drop', drying: 'solar_power', farm: 'agriculture' };
 const m3 = window.KolamM3 ? KolamM3.init({
   primary: '#0077b6', title: 'FarmerFriend',
   destinations: TAB_IDS.map(id => ({ id, label: L.tabs[id], icon: M3_ICON[id], href: TAB_HREF[id] })),
@@ -871,11 +899,11 @@ m3Relabel();
 /* ---------- iOS app mode (Apple HIG, from the shared Kolam iOS kit) ----------
    Only inside the iOS app (FarmerFriend-iOS shell) or with ?app=ios; KolamIOS.init returns null in a browser. */
 const svgUse = id => `<svg class="ios-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-${id}"/></svg>`;
-const IOS_ICON = { home: 'sun.max', crops: 'leaf', water: svgUse('drop'), drying: svgUse('dryhouse'), farm: svgUse('barn') };
+const IOS_ICON = { home: 'square.grid.2x2', crops: 'leaf', water: svgUse('drop'), drying: svgUse('dryhouse'), farm: svgUse('barn') };
 const IOS_TABS = () => TAB_IDS.map(id => ({ id, label: L.tabs[id], icon: IOS_ICON[id], href: TAB_HREF[id] }));
 const iosActions = () => [
-  { id: 'iosLang', text: LANG === 'ta' ? 'EN' : 'த', label: L.langLabel, onClick: () => $('#langBtn').click() },
   { id: 'iosPlace', icon: svgUse('pin'), label: L.placeTitle, onClick: () => $('#placeBtn').click() },
+  { id: 'iosProfile', icon: 'person.crop.circle', label: L.titles.profile, onClick: () => { location.hash = '#/profile'; } },
   { id: 'iosSettings', icon: 'gearshape', label: L.titles.settings, onClick: () => { location.hash = '#/settings'; } },
 ];
 const ios = window.KolamIOS ? KolamIOS.init({

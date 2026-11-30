@@ -3,7 +3,7 @@
 // Numbers stay as numbers: every function receives already-formatted figures.
 (function () {
   const en = {
-    tabs: { home: 'Today', crops: 'Crops', water: 'Water', drying: 'Drying', farm: 'Farm' },
+    tabs: { home: 'Dashboard', crops: 'Crops', water: 'Water', drying: 'Drying', farm: 'Farm' },
     titles: { seasons: 'Seasons', crops: 'Crops', compost: 'Organic inputs', water: 'Water', drying: 'Drying', farm: 'Farm', settings: 'Settings' },
     cropsNav: { crops: 'Crops', seasons: 'Seasons', compost: 'Organic inputs' },
     common: { save: 'Save', cancel: 'Cancel', del: 'Delete', edit: 'Edit', add: 'Add', undo: 'Undo', close: 'Close', seeAll: 'See all', open: 'Open', none: 'None', optional: 'optional', today: 'Today', settings: 'Settings', back: 'Back' },
@@ -208,7 +208,7 @@
   };
 
   const ta = {
-    tabs: { home: 'இன்று', crops: 'பயிர்கள்', water: 'நீர்', drying: 'உலர்த்தல்', farm: 'பண்ணை' },
+    tabs: { home: 'முகப்பு', crops: 'பயிர்கள்', water: 'நீர்', drying: 'உலர்த்தல்', farm: 'பண்ணை' },
     titles: { seasons: 'பருவங்கள்', crops: 'பயிர்கள்', compost: 'இயற்கை இடுபொருட்கள்', water: 'நீர்', drying: 'உலர்த்தல்', farm: 'பண்ணை', settings: 'அமைப்புகள்' },
     cropsNav: { crops: 'பயிர்கள்', seasons: 'பருவங்கள்', compost: 'இயற்கை இடுபொருட்கள்' },
     common: { save: 'சேமி', cancel: 'ரத்து', del: 'நீக்கு', edit: 'திருத்து', add: 'சேர்', undo: 'செயல்தவிர்', close: 'மூடு', seeAll: 'அனைத்தும்', open: 'திற', none: 'இல்லை', optional: 'விருப்பம்', today: 'இன்று', settings: 'அமைப்புகள்', back: 'பின்செல்' },
@@ -431,3 +431,23 @@
     for (const k in add) L[k] = (k === 'tabs' || k === 'titles') ? { ...L[k], ...add[k] } : add[k];
   }
 })();
+
+// Profile (guest login for now; real sign-in comes later).
+Object.assign(I18N.en.titles, { profile: 'Profile' });
+Object.assign(I18N.ta.titles, { profile: 'சுயவிவரம்' });
+I18N.en.p = {
+  guest: 'Guest', guestLogin: 'Guest login', lede: 'Your name and farm details, kept on this device.',
+  pill: 'Guest login · saved on this phone',
+  name: 'Your name', namePh: 'e.g. Murugan', farmName: 'Farm name', farmPh: 'e.g. Murugan Thottam', village: 'Village or town', villagePh: 'e.g. Thanjavur',
+  save: 'Save profile', saved: 'Profile saved.', details: 'Your details',
+  signTitle: 'Sign in (coming soon)', signText: 'You are using FarmerFriend as a guest. Your farm records stay only on this device; back them up from Settings. Signing in to keep them safe across phones will come later.',
+  signBtn: 'Sign in', backup: 'Back up from Settings', reset: 'Clear profile', cleared: 'Profile cleared.',
+};
+I18N.ta.p = {
+  guest: 'விருந்தினர்', guestLogin: 'விருந்தினர் நுழைவு', lede: 'உங்கள் பெயரும் பண்ணை விவரமும்; இந்தச் சாதனத்திலேயே சேமிக்கப்படும்.',
+  pill: 'விருந்தினர் நுழைவு · இந்த போனில் சேமிப்பு',
+  name: 'உங்கள் பெயர்', namePh: 'எ.கா. முருகன்', farmName: 'பண்ணையின் பெயர்', farmPh: 'எ.கா. முருகன் தோட்டம்', village: 'கிராமம் அல்லது ஊர்', villagePh: 'எ.கா. தஞ்சாவூர்',
+  save: 'சுயவிவரத்தைச் சேமி', saved: 'சுயவிவரம் சேமிக்கப்பட்டது.', details: 'உங்கள் விவரங்கள்',
+  signTitle: 'உள்நுழைவு (விரைவில்)', signText: 'நீங்கள் விருந்தினராக FarmerFriend பயன்படுத்துகிறீர்கள். உங்கள் பண்ணைப் பதிவுகள் இந்தச் சாதனத்தில் மட்டுமே இருக்கும்; அமைப்புகளில் காப்புப் பிரதி எடுக்கவும். பல போன்களில் பாதுகாப்பாக வைக்க உள்நுழைவு பின்னர் வரும்.',
+  signBtn: 'உள்நுழை', backup: 'அமைப்புகளில் காப்புப் பிரதி', reset: 'சுயவிவரத்தை அழி', cleared: 'சுயவிவரம் அழிக்கப்பட்டது.',
+};

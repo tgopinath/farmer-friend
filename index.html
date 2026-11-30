@@ -86,14 +86,18 @@
     </a>
     <nav class="tabs" aria-label="Main">
       <a href="#/" data-tab="home"><svg><use href="#i-home"/></svg><span data-i18n="tabs.home">Today</span></a>
-      <a href="#/crops" data-tab="crops"><svg><use href="#i-leaf"/></svg><span data-i18n="tabs.crops">Crops</span></a>
-      <a href="#/water" data-tab="water"><svg><use href="#i-drop"/></svg><span data-i18n="tabs.water">Water</span></a>
-      <a href="#/drying" data-tab="drying"><svg><use href="#i-dryhouse"/></svg><span data-i18n="tabs.drying">Drying</span></a>
-      <a href="#/farm" data-tab="farm"><svg><use href="#i-barn"/></svg><span data-i18n="tabs.farm">Farm</span></a>
+      <a href="#/crops" data-tab="crops"><svg><use href="#i-leaf"/></svg><span data-i18n="tabs.crops">Crops</span></a><div class="side-sub" data-for="crops"></div>
+      <a href="#/water" data-tab="water"><svg><use href="#i-drop"/></svg><span data-i18n="tabs.water">Water</span></a><div class="side-sub" data-for="water"></div>
+      <a href="#/drying" data-tab="drying"><svg><use href="#i-dryhouse"/></svg><span data-i18n="tabs.drying">Drying</span></a><div class="side-sub" data-for="drying"></div>
+      <a href="#/farm" data-tab="farm"><svg><use href="#i-barn"/></svg><span data-i18n="tabs.farm">Farm</span></a><div class="side-sub" data-for="farm"></div>
     </nav>
-    <button class="lang-btn" id="langBtn" type="button" lang="ta" aria-label="Switch to Tamil">தமிழ்</button>
+    <!-- The language switch lives in Settings; this hidden button is what it calls. -->
+    <button class="lang-btn" id="langBtn" type="button" lang="ta" aria-label="Switch to Tamil" hidden>தமிழ்</button>
+    <div class="side-foot">
+      <a class="profile-btn" href="#/profile" id="profileBtn" aria-label="Profile"><span class="avatar" id="avatarInit" aria-hidden="true">G</span><span class="side-label"><b id="profileName">Guest</b><small id="profileSub">Guest login</small></span></a>
     <button class="place-btn" id="placeBtn" type="button"><svg><use href="#i-pin"/></svg><span id="placeName">Chennai</span></button>
-    <a class="icon-btn settings-btn" href="#/settings" data-i18n-aria="settingsLabel" aria-label="Settings"><svg><use href="#i-gear"/></svg></a>
+    <a class="icon-btn settings-btn" href="#/settings" data-i18n-aria="settingsLabel" aria-label="Settings"><svg><use href="#i-gear"/></svg><span class="side-label" data-i18n="titles.settings">Settings</span></a>
+    </div>
   </header>
 
   <main id="app" tabindex="-1"></main>

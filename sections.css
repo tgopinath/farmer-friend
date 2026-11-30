@@ -383,3 +383,95 @@ html.k-android body.lang-ta .md-nav-label { font-size: 11.5px; letter-spacing: 0
 }
 .panel-head, .section-head { flex-wrap: wrap; }
 .panel-head > div, .section-head > div { min-width: 0; flex: 1 1 200px; }
+
+/* ---------- Left sidebar (web, wide screens) ----------
+   The header turns into a sidebar on wide screens; phones keep the bottom tab bar and the
+   Android / iOS apps keep their native bars (html.k-android / html.k-ios). */
+.lang-btn[hidden] { display: none !important; }
+.side-sub, .side-label { display: none; }
+.side-foot { display: contents; }
+.profile-btn { display: inline-flex; align-items: center; gap: 10px; flex: none; color: var(--ink); border-radius: var(--radius-pill); }
+.profile-btn .avatar { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 15px;
+  background: var(--primary-soft); color: var(--primary-text); border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent); }
+.profile-btn.on .avatar { background: var(--primary); color: #fff; }
+.profile-btn .side-label b { display: block; font-weight: 700; font-size: 14px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-btn .side-label small { display: block; color: var(--muted); font-size: 12px; }
+@media (max-width: 860px) { .place-btn { margin-left: auto; } }
+html.k-android .profile-btn, html.k-ios .profile-btn { display: none; }
+
+@media (min-width: 861px) {
+  html:not(.k-android):not(.k-ios) { --side-w: 264px; }
+  html:not(.k-android):not(.k-ios) body { padding-left: var(--side-w); }
+  html:not(.k-android):not(.k-ios) .topbar {
+    position: fixed; top: 0; bottom: 0; left: 0; width: var(--side-w); z-index: 25;
+    flex-direction: column; align-items: stretch; gap: 0; overflow-y: auto; overscroll-behavior: contain;
+    padding: calc(20px + env(safe-area-inset-top)) 14px 16px;
+    background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none;
+    border-bottom: 0; border-right: 1px solid var(--line);
+  }
+  html:not(.k-android):not(.k-ios) .topbar .brand { padding: 2px 8px 22px; }
+  html:not(.k-android):not(.k-ios) .topbar .brand-name { display: inline; }
+  html:not(.k-android):not(.k-ios) .tabs { flex-direction: column; margin: 0; gap: 2px; flex: 1; }
+  html:not(.k-android):not(.k-ios) .tabs > a { padding: 10px 12px; border-radius: var(--radius-md); font-size: 15px; gap: 12px; }
+  html:not(.k-android):not(.k-ios) .tabs > a svg { width: 22px; height: 22px; }
+  html:not(.k-android):not(.k-ios) .lang-ta .tabs > a, .lang-ta html:not(.k-android):not(.k-ios) .tabs > a { font-size: 14px; }
+  html:not(.k-android):not(.k-ios) .tabs > a.on + .side-sub { display: flex; }
+  html:not(.k-android):not(.k-ios) .side-sub { flex-direction: column; gap: 1px; margin: 4px 0 10px 23px; padding-left: 12px; border-left: 2px solid var(--line); }
+  html:not(.k-android):not(.k-ios) .side-sub a { padding: 7px 10px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; color: var(--ink-2); line-height: 1.3; }
+  html:not(.k-android):not(.k-ios) .side-sub a:hover { background: var(--surface-2); color: var(--ink); }
+  html:not(.k-android):not(.k-ios) .side-sub a.on { background: var(--primary-soft); color: var(--primary-text); font-weight: 700; }
+  html:not(.k-android):not(.k-ios) .side-foot { display: flex; flex-direction: column; gap: 6px; padding-top: 14px; margin-top: 14px; border-top: 1px solid var(--line); }
+  html:not(.k-android):not(.k-ios) .side-label { display: block; min-width: 0; }
+  html:not(.k-android):not(.k-ios) .side-foot .profile-btn { padding: 8px 10px; border-radius: var(--radius-md); }
+  html:not(.k-android):not(.k-ios) .side-foot .profile-btn:hover, html:not(.k-android):not(.k-ios) .side-foot .profile-btn.on { background: var(--surface-2); }
+  html:not(.k-android):not(.k-ios) .side-foot .place-btn { margin: 0; max-width: none; width: 100%; border-radius: var(--radius-md); padding: 9px 12px; }
+  html:not(.k-android):not(.k-ios) .side-foot .settings-btn { width: 100%; height: auto; justify-content: flex-start; gap: 12px; padding: 9px 12px; border-radius: var(--radius-md); font-weight: 700; font-size: 14px; color: var(--ink-2); }
+  html:not(.k-android):not(.k-ios) .side-foot .settings-btn .side-label { display: inline; }
+  /* The sidebar already lists each section's pages, so the row of links under the title is not needed. */
+  html:not(.k-android):not(.k-ios) main .subnav { display: none; }
+}
+/* Narrow desktops and tablets: an icon rail with short labels */
+@media (min-width: 861px) and (max-width: 1180px) {
+  html:not(.k-android):not(.k-ios) { --side-w: 92px; }
+  html:not(.k-android):not(.k-ios) .topbar { padding-left: 8px; padding-right: 8px; align-items: center; }
+  html:not(.k-android):not(.k-ios) .topbar .brand { padding: 2px 0 18px; }
+  html:not(.k-android):not(.k-ios) .topbar .brand-name, html:not(.k-android):not(.k-ios) .side-label { display: none !important; }
+  html:not(.k-android):not(.k-ios) .tabs { width: 100%; }
+  html:not(.k-android):not(.k-ios) .tabs > a { flex-direction: column; gap: 4px; padding: 10px 4px; font-size: 12px; text-align: center; }
+  html:not(.k-android):not(.k-ios) .tabs > a.on + .side-sub { display: none; }
+  html:not(.k-android):not(.k-ios) .side-foot { align-items: center; width: 100%; }
+  html:not(.k-android):not(.k-ios) .side-foot .place-btn { width: 48px; height: 48px; padding: 0; justify-content: center; }
+  html:not(.k-android):not(.k-ios) .side-foot .place-btn span { display: none; }
+  html:not(.k-android):not(.k-ios) .side-foot .settings-btn { width: 48px; height: 48px; justify-content: center; padding: 0; }
+  html:not(.k-android):not(.k-ios) .side-foot .profile-btn { padding: 4px; }
+  html:not(.k-android):not(.k-ios) main .subnav { display: flex; }
+}
+
+/* ---------- Profile ---------- */
+.profile-card { display: flex; gap: 20px; align-items: center; padding: 22px; }
+.profile-card .avatar-lg { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 30px; flex: none;
+  background: var(--primary-soft); color: var(--primary-text); border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent); }
+.profile-card h2 { font-size: 24px; }
+.guest-pill { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 3px 10px; border-radius: var(--radius-pill); background: var(--surface-2); color: var(--ink-2); font-size: 13px; font-weight: 700; }
+.guest-pill svg { width: 14px; height: 14px; }
+.profile-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 700px) { .profile-form { grid-template-columns: 1fr; } .profile-card { flex-direction: column; align-items: flex-start; } }
+.profile-form .field input { padding: 12px 14px; border-radius: var(--radius-md); border: 1px solid var(--line); background: var(--bg); font: inherit; color: var(--ink); width: 100%; }
+.signin-soon { display: flex; gap: 12px; align-items: flex-start; }
+.signin-soon .btn[disabled] { opacity: .55; cursor: not-allowed; }
+@media (min-width: 1181px) {
+  html:not(.k-android):not(.k-ios) .side-foot .settings-btn { display: flex; flex-direction: row; align-items: center; border: 0; background: none; }
+  html:not(.k-android):not(.k-ios) .side-foot .settings-btn:hover, html:not(.k-android):not(.k-ios) .side-foot .settings-btn.on { background: var(--surface-2); color: var(--ink); }
+  html:not(.k-android):not(.k-ios) .side-foot .settings-btn svg { width: 20px; height: 20px; }
+  html:not(.k-android):not(.k-ios) .side-foot .place-btn { border: 0; background: none; color: var(--ink-2); gap: 12px; }
+  html:not(.k-android):not(.k-ios) .side-foot .place-btn:hover { background: var(--surface-2); color: var(--ink); }
+  html:not(.k-android):not(.k-ios) .side-foot .place-btn svg { width: 20px; height: 20px; }
+}
+.profile-wrap { display: grid; gap: 16px; max-width: 880px; }
+.profile-wrap .panel { padding: 22px; }
+/* Phones: place, profile and settings sit together on the right of the header */
+@media (max-width: 860px) {
+  .side-foot .place-btn { order: 1; margin-left: auto; }
+  .side-foot .profile-btn { order: 2; }
+  .side-foot .settings-btn { order: 3; }
+}

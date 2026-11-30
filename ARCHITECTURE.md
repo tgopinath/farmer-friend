@@ -77,7 +77,7 @@ flowchart TD
   T --> Set["Settings: sample farm or empty farm,<br>backup and restore, language"]
 ```
 
-*There are five tabs (Today, Crops, Water, Drying, Farm); Organic inputs and Seasons sit inside Crops. The English and தமிழ் switch works on every screen, and every tab label fits in Tamil in the Material 3 and iOS tab bars (`tools/smoke.mjs` fails on a clipped label).*
+*There are five sections (Dashboard, Crops, Water, Drying, Farm); Organic inputs and Seasons sit inside Crops. On wide web screens they form a left sidebar: the open section lists its own pages under its name, and the profile, place and Settings sit at the bottom (from 861 to 1180 px it narrows to an icon rail). Phones keep the bottom tab bar, and the Android and iOS apps keep their native bars. The English and தமிழ் switch lives in Settings and works on every screen, and every tab label fits in Tamil in the Material 3 and iOS tab bars (`tools/smoke.mjs` fails on a clipped label). Profile (`#/profile`) is a guest login for now: name, farm name and village kept in localStorage (`ff.profile`); sign-in will come later.*
 
 ## Data flow and state
 

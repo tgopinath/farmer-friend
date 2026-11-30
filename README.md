@@ -16,6 +16,8 @@ One farm app for Indian farmers, in English and Tamil. It combines four apps tha
 
 The app opens with a sample farm so every section can be tried; Settings starts an empty farm or backs it up.
 
+On a computer the sections sit in a left sidebar (Dashboard, Crops, Water, Drying, Farm) with each section's pages under it; phones use the bottom tab bar. The language switch is in Settings. Profile is a guest login for now: your name, farm name and village stay on the device.
+
 Every figure was checked against TNAU, ICAR, NHB and Government of India sources (506 claims; see the
 in-app accuracy report at `#/sources`). It is general guidance; farmers should confirm with their local KVK.
 

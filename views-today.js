@@ -126,3 +126,49 @@ document.addEventListener('change', async e => {
   try { const d = JSON.parse(await e.target.files[0].text()); if (!d || !Array.isArray(d.fields) || !Array.isArray(d.animals)) throw 0; farm.replace({ ...d, sample: false }); rerender(); toast(L.s.imported); }
   catch { toast(L.s.badFile); }
 });
+
+/* ---------- Profile (guest login for now) ---------- */
+const profile = () => store.get('profile', { name: '', farmName: '', village: '' });
+const profileInitial = p => ((p.name || '').trim()[0] || (LANG === 'ta' ? 'வி' : 'G')).toUpperCase();
+// The sidebar / header chip: initial, name (or Guest) and "Guest login".
+function updateProfileChip() {
+  const p = profile();
+  const init = $('#avatarInit'), nm = $('#profileName'), sub = $('#profileSub'), btn = $('#profileBtn');
+  if (init) init.textContent = profileInitial(p);
+  if (nm) nm.textContent = p.name || L.p.guest;
+  if (sub) sub.textContent = p.farmName || L.p.guestLogin;
+  if (btn) btn.setAttribute('aria-label', `${L.titles.profile}: ${p.name || L.p.guest}`);
+}
+function viewProfile() {
+  const p = profile();
+  return `<div class="fade-in">
+    <h1 class="page-title">${esc(L.titles.profile)}</h1><p class="page-lede">${esc(L.p.lede)}</p>
+    <div class="profile-wrap">
+      <section class="card profile-card"><span class="avatar-lg" aria-hidden="true">${esc(profileInitial(p))}</span>
+        <div><h2>${esc(p.name || L.p.guest)}</h2>${p.farmName || p.village ? `<p class="muted">${esc([p.farmName, p.village].filter(Boolean).join(' · '))}</p>` : ''}
+          <span class="guest-pill">${icon('pin')}${esc(L.p.pill)}</span></div></section>
+      <section class="card panel"><div class="panel-head"><div><h2>${esc(L.p.details)}</h2></div></div>
+        <form id="profileForm" class="profile-form">
+          <label class="field"><span>${esc(L.p.name)}</span><input name="name" maxlength="60" autocomplete="name" value="${esc(p.name)}" placeholder="${esc(L.p.namePh)}"></label>
+          <label class="field"><span>${esc(L.p.farmName)}</span><input name="farmName" maxlength="80" value="${esc(p.farmName)}" placeholder="${esc(L.p.farmPh)}"></label>
+          <label class="field"><span>${esc(L.p.village)}</span><input name="village" maxlength="60" autocomplete="address-level2" value="${esc(p.village)}" placeholder="${esc(L.p.villagePh)}"></label>
+          <div class="row-btns" style="align-self:end"><button class="btn btn-primary" type="submit">${esc(L.p.save)}</button><button class="btn btn-ghost" type="button" data-p="clear">${esc(L.p.reset)}</button></div>
+        </form></section>
+      <section class="card panel signin-soon"><div><div class="panel-head"><div><h2>${esc(L.p.signTitle)}</h2><p>${esc(L.p.signText)}</p></div></div>
+        <div class="row-btns"><button class="btn btn-outline" type="button" disabled aria-disabled="true">${esc(L.p.signBtn)}</button><a class="btn btn-outline" href="#/settings">${esc(L.p.backup)}</a></div></div></section>
+    </div>
+  </div>`;
+}
+function bindProfile() {
+  const f = $('#profileForm'); if (!f) return;
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const clean = v => String(v || '').trim().slice(0, 80);
+    store.set('profile', { name: clean(f.name.value), farmName: clean(f.farmName.value), village: clean(f.village.value) });
+    updateProfileChip(); route(); toast(L.p.saved);
+  });
+  $('[data-p="clear"]')?.addEventListener('click', () => {
+    store.set('profile', { name: '', farmName: '', village: '' });
+    updateProfileChip(); route(); toast(L.p.cleared);
+  });
+}
