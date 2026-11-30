@@ -1,14 +1,14 @@
 # FarmerFriend (விவசாயி நண்பன்)
 
-FarmerFriend is one farm app for Indian smallholders, in English and Tamil. Since November 2026 it combines four apps that used to be separate: FarmerFriend (crops, seasons and organic inputs), Water Manager (irrigation and borewell recharge), Solar Dry House (drying produce) and Farm Manager (livestock and farm books). The home screen, "Today on your farm", puts the weather and one ranked "Needs attention" list from every section on one page. The design and engineering idea is "a trustworthy reference that works on a cheap phone": hand-written, fact-checked data shipped as plain script files, no build step, an offline service worker, one shared place, weather fetch and farm profile, and small server routes only where a key or shared storage is needed.
+FarmerFriend is one farm app for Indian smallholders, in English and Tamil. Since November 2026 it combines three apps that used to be separate: FarmerFriend (crops, seasons and organic inputs), Water Manager (irrigation and borewell recharge) and Solar Dry House (drying produce). Livestock and farm books were part of it for ten days and moved back to the standalone Farm Manager app on 30 November 2026; Today links to it. The home screen, "Today on your farm", puts the weather and one ranked "Needs attention" list from every section on one page. The design and engineering idea is "a trustworthy reference that works on a cheap phone": hand-written, fact-checked data shipped as plain script files, no build step, an offline service worker, one shared place, weather fetch and farm profile, and small server routes only where a key or shared storage is needed.
 
 | Platforms | Stack | Data | Hosting |
 |---|---|---|---|
-| Web PWA, Android app (Capacitor shell with native location), iPhone app (SwiftUI shell with native location) | Plain HTML, CSS and classic scripts; three Vercel Functions; Kolam tokens | Hand-written crop, recipe, drying and recharge data, Open-Meteo, iNaturalist, Wikipedia, YouTube, Vercel Blob, Anthropic (health check) | Vercel (farmerfriend.vercel.app), APK on GitHub Releases |
+| Web PWA, Android app (Capacitor shell with native location), iPhone app (SwiftUI shell with native location) | Plain HTML, CSS and classic scripts; two Vercel Functions; Kolam tokens | Hand-written crop, recipe, drying and recharge data, Open-Meteo, iNaturalist, Wikipedia, YouTube, Vercel Blob | Vercel (farmerfriend.vercel.app), APK on GitHub Releases |
 
 ## System architecture
 
-The app is a single page (`index.html`) that loads classic `<script>` files in order: photo and media lists, crop, recipe, water and drying data, the source list, Tamil translations, interface text (`i18n.js`, `i18n-more.js`), the pure logic modules in `lib/`, then `app.js`, the shared pieces in `ui.js`, one view file per new section and `boot.js`. Each data file sets a global, and the views read them. Server code lives in `api/`: the admin-plant endpoints (Vercel Blob) and the photo health check (Anthropic, key only in the Vercel environment).
+The app is a single page (`index.html`) that loads classic `<script>` files in order: photo and media lists, crop, recipe, water and drying data, the source list, Tamil translations, interface text (`i18n.js`, `i18n-more.js`), the pure logic modules in `lib/`, then `app.js`, the shared pieces in `ui.js`, one view file per new section and `boot.js`. Each data file sets a global, and the views read them. Server code lives in `api/`: the admin-plant endpoints (Vercel Blob).
 
 ```mermaid
 flowchart TB
@@ -19,9 +19,9 @@ flowchart TB
   subgraph Client["Browser or app web view"]
     Core["app.js<br>router, Crops, Seasons, Organic, Sources"]
     Today["views-today.js<br>Today on your farm"]
-    Sec["views-water.js, views-dry.js,<br>views-farm.js"]
+    Sec["views-water.js,<br>views-dry.js"]
     UI["ui.js<br>one weather fetch, one farm profile,<br>sub-navigation, forms, undo"]
-    Lib["lib/: wx, water, dry,<br>farmbooks, attention, farmstore"]
+    Lib["lib/: wx, water, dry,<br>attention, farmstore"]
     Data["Data scripts: 78 crops, 10 inputs,<br>58 drying materials, recharge guide,<br>sources, Tamil text"]
     Kits["Kolam M3 and iOS kits<br>active only inside the apps"]
   end
@@ -31,13 +31,11 @@ flowchart TB
   end
   subgraph Vercel["Vercel"]
     API["api/plants.js, api/upload.js"]
-    HC["api/health-check.js<br>rate-limited"]
     Blob["Vercel Blob<br>plants.json, photos"]
   end
   subgraph APIs["Public services"]
     OM["Open-Meteo forecast,<br>past days and geocoding"]
     INat["iNaturalist, Wikipedia"]
-    AN["Anthropic vision<br>only when the key is set"]
   end
   Shells -->|"load the live site"| Client
   Core --> Today
@@ -50,17 +48,15 @@ flowchart TB
   Client <--> State
   Core -->|"GET plants"| API
   API <--> Blob
-  Sec -->|"POST photo"| HC
-  HC --> AN
   UI --> OM
   Core --> INat
 ```
 
-*All farming knowledge ships with the page; the network is only needed for weather, any-plant search, videos, admin-added plants and the AI health check.*
+*All farming knowledge ships with the page; the network is only needed for weather, any-plant search, videos, and admin-added plants.*
 
 ## Main user flow
 
-The core job is "tell me what to do on my farm today". The home screen shows the date, the weather with farm advice, one ranked list of what needs attention across every section (overdue vaccinations, a stressed field, low feed, a cash box below its minimum, rain on the way, a good drying day), a glance at each section and this month's sowing and harvest. Every item has one action button that either does the job (Mark given) or opens the right screen.
+The core job is "tell me what to do on my farm today". The home screen shows the date, the weather with farm advice, one ranked list of what needs attention across Water, Drying and Crops (a stressed field, a field to water today, rain on the way, a good drying day, crops to sow), a glance at each section, this month's sowing and harvest, and one small link to Farm Manager for livestock and farm accounts. Every item has one action button that opens the right screen.
 
 ```mermaid
 flowchart TD
@@ -72,12 +68,11 @@ flowchart TD
   C --> O["Organic inputs: 10 recipes<br>with a field-size calculator"]
   T --> Wa["Water: fields to water today,<br>soil water chart, rain and recharge, use"]
   T --> Dr["Drying: today's drying weather,<br>58 materials, batch plan, guide"]
-  T --> F["Livestock & farm books: animals,<br>money, stock, health and vaccinations"]
-  F --> HCk["Photo health check<br>AI screening, saved to the animal's log"]
+  T -.-> FM["Farm Manager (separate app):<br>livestock and farm accounts"]
   T --> Set["Settings: sample farm or empty farm,<br>backup and restore, language"]
 ```
 
-*There are five sections (Dashboard, Crops, Water, Drying, Farm); Organic inputs and Seasons sit inside Crops. On wide web screens they form a left sidebar: the open section lists its own pages under its name, and the profile, place and Settings sit at the bottom (from 861 to 1180 px it narrows to an icon rail). Phones keep the bottom tab bar, and the Android and iOS apps keep their native bars. The English and தமிழ் switch lives in Settings and works on every screen, and every tab label fits in Tamil in the Material 3 and iOS tab bars (`tools/smoke.mjs` fails on a clipped label). Profile (`#/profile`) is a guest login for now: name, farm name and village kept in localStorage (`ff.profile`); sign-in will come later.*
+*There are four sections (Dashboard, Crops, Water, Drying); Organic inputs and Seasons sit inside Crops. On wide web screens they form a left sidebar: the open section lists its own pages under its name, and the profile, place and Settings sit at the bottom (from 861 to 1180 px it narrows to an icon rail). Phones keep the bottom tab bar, and the Android and iOS apps keep their native bars. The English and தமிழ் switch lives in Settings and works on every screen, and every tab label fits in Tamil in the Material 3 and iOS tab bars (`tools/smoke.mjs` fails on a clipped label). Profile (`#/profile`) is a guest login for now: name, farm name and village kept in localStorage (`ff.profile`); sign-in will come later.*
 
 ## Data flow and state
 
@@ -145,34 +140,9 @@ sequenceDiagram
 
 `lib/dry.js` (from Solar Dry House) converts moisture to a dry-weight basis, follows each material's drying curve to the target moisture (3 percent by default, or the safe storage level when 3 percent is out of reach), and adds up day factors from the forecast (sun, humidity, cloud and the estimated inside temperature of the dry house) to give a ready date and the best morning to load. The batch plan gives water to remove, dried weight, tray area and days.
 
-### Livestock & farm books
-
-`lib/farmbooks.js` is a port of Farm Manager's `summary.js` with the same data model and rules: account balances from transactions, feed and stock days left from the daily use, upkeep due dates, vaccinations, and the ranked reminders (overdue, act soon, this week, then by date). Reminders carry codes and numbers, not sentences, so `i18n-more.js` renders them in English or Tamil.
-
-```mermaid
-sequenceDiagram
-  participant F as Farmer
-  participant V as views-farm.js
-  participant A as api/health-check.js
-  participant C as Anthropic vision
-  F->>V: Take or pick a photo, choose the animal
-  V->>V: Resize to 1024 px JPEG
-  V->>A: POST image, species, notes, language
-  A->>A: Rate limit: 6 per visitor per 10 min, 60 per instance per hour
-  alt ANTHROPIC_API_KEY set in Vercel
-    A->>C: Image + screening prompt, structured output
-    C-->>A: Status, signs, possible conditions, advice, call vet
-  else No key
-    A-->>V: Clearly marked sample answer
-  end
-  A-->>V: Result
-  V->>V: Save to the animal's health log, mark sick if needed
-  V-->>F: Result card: a screening aid, not a diagnosis
-```
-
 ### Today on your farm: Needs attention
 
-`lib/attention.js` merges every section's items into one list with four levels: act now, today, this week, information. Farm Manager's ranking is kept and extended: a stressed field ranks with overdue items, a field to water today with "today", rain on the way with "this week", and a good drying day or crops to sow come last.
+`lib/attention.js` merges Water, Drying and Crops items into one list with four levels: act now, today, this week, information. A stressed field ranks first, a field to water today with "today", rain on the way with "this week", and a good drying day or crops to sow come last.
 
 ### Where state lives
 
@@ -182,11 +152,11 @@ sequenceDiagram
 | localStorage | `ff.place` | Chosen place or "My farm" from GPS (rounded to 3 decimals) |
 | localStorage | `ff.wx.<lat>,<lon>` | Last forecast for that place, with a time stamp |
 | localStorage | `ff.area` | Last field size and unit in the calculator |
-| localStorage | `ff.farm` | The one farm profile: fields, water sources, watering logs, catchments, animals, health log, vaccinations, money, accounts, stock and upkeep (sample farm until the farmer starts an empty one; backup and restore in Settings) |
+| localStorage | `ff.farm` | The one farm profile: fields, water sources, watering logs and catchments (sample farm until the farmer starts an empty one; backup and restore in Settings). Livestock records saved before the 30 Nov 2026 split stay in the object untouched and unused |
 | localStorage | `ff.dryTarget`, `ff.dryArea` | Drying target moisture and tray area |
 | localStorage | `ff.customPlants` | Last admin plant list, so it shows offline |
 | sessionStorage | `ffAdmin` | Admin sign-in for the current tab |
-| Cache Storage | `ff-shell-v13-combined`, `ff-img-v2` | App files, fonts and Kolam kits; local crop and drying images and iNaturalist photos. `/api/` is never cached |
+| Cache Storage | `ff-shell-v15-no-farm`, `ff-img-v2` | App files, fonts and Kolam kits; local crop and drying images and iNaturalist photos. `/api/` is never cached |
 | Vercel Blob | `plants.json`, `photos/*` | Admin-added plants and their photos |
 
 ## Key modules
@@ -196,12 +166,11 @@ sequenceDiagram
 | `index.html` | Header with place and language buttons, tabs, the place sheet and photo lightbox dialogs, loads every script |
 | `app.js` | Hash router, Seasons calendar, Crops, crop page, Organic, recipe page with calculator, sources report, any-plant search, admin-plant merge, Android and iOS app modes (tab bar, top bar, Back targets) |
 | `views-today.js` | Today on your farm: weather, advice, Needs attention, section glance, sow and harvest now |
-| `views-water.js`, `views-dry.js`, `views-farm.js` | Water, Drying and Livestock & farm books sections, each with its own sub-navigation |
+| `views-water.js`, `views-dry.js` | Water and Drying sections, each with its own sub-navigation |
 | `ui.js`, `boot.js` | Shared weather and farm profile, number and date formatting per language, sub-navigation, form dialog, undo toast; start-up |
-| `lib/wx.js`, `lib/water.js`, `lib/dry.js`, `lib/farmbooks.js`, `lib/attention.js`, `lib/farmstore.js` | Pure logic, tested in `tests/lib.test.mjs` |
+| `lib/wx.js`, `lib/water.js`, `lib/dry.js`, `lib/attention.js`, `lib/farmstore.js` | Pure logic, tested in `tests/lib.test.mjs` |
 | `data-water.js`, `data-dry.js`, `data-ta-water.js`, `data-ta-dry.js`, `i18n-more.js` | Recharge guide, 58 drying materials and the new sections' text in English and Tamil |
 | `geo-bridge.js` | Inside the Android app, answers `navigator.geolocation` with Capacitor's Geolocation plugin |
-| `api/health-check.js` | Photo health check: Anthropic vision with structured output, demo answer without a key, rate-limited |
 | `data-crops.js`, `data-crops-more-1..4.js` | 30 original crops plus 48 added later: seasons, sowing and harvest months, soil, water, spacing, seed rate, yield, steps, pests, tips |
 | `data-compost.js` | 10 organic inputs (vermicompost, NADEP, pit compost, Jeevamrutham, Beejamrutham, Panchagavya, Neemastra, fish amino acid, green manure, waste decomposer) with batch size, dose and ingredients |
 | `data-ta-crops-1/2.js`, `data-ta-compost.js`, `i18n.js`, `captions-ta.js` | Tamil crop and recipe text, interface text in both languages, Tamil photo captions |
@@ -248,7 +217,6 @@ A SwiftUI `WKWebView` shell in `FarmerFriend-iOS` from the Kolam iOS template: `
 | Hand-written data | Crops, seasons, recipes, doses, steps and tips | Written from TNAU, ICAR, NHB and Government of India guides; checked as described below |
 | Open-Meteo | Forecast, 30 past days, radiation and place search | Free, no key |
 | FAO-56 method, Water Manager and Solar Dry House data | Soil water balance, recharge guidance, drying figures (typical guide values) | Hand-written, carried over from the source apps |
-| Anthropic | Photo health check (vision, structured output) | `ANTHROPIC_API_KEY` in the Vercel project only; model from `FARM_AI_MODEL` |
 | iNaturalist | Crop photos (pinned), gallery and pest photos, any-plant search and pages | Free, no key; photo licences and credits shown |
 | Wikimedia Commons | Hand-picked produce photos where iNaturalist showed wild plants | Free; credited |
 | Wikipedia (en, ta) | Summaries for any-plant pages, Tamil search through language links | Free, no key |
@@ -261,7 +229,7 @@ The original 30 crops and 10 inputs were fact-checked claim by claim: 506 claims
 
 - **Offline:** every app file is cached on install. App files are fetched from the network first and fall back to the cache, so updates show at once when online; images are served from the cache first.
 - **Speed:** crop grid thumbnails are local 420 px copies in `img/crops`, because Wikimedia rate-limits bursts of hot-linked images. Videos load only when tapped (a thumbnail first, then the embed).
-- **Privacy:** no accounts for farmers and no analytics. The farmer's location and farm books are stored only on the device; the location is rounded and sent only to Open-Meteo. A health-check photo is sent to the server only when the farmer asks for a check, and is not stored there.
+- **Privacy:** no accounts for farmers and no analytics. The farmer's location and farm profile are stored only on the device; the location is rounded and sent only to Open-Meteo.
 - **Admin security:** Basic auth over HTTPS, constant-time comparison of hashed values, an 800 ms delay on a wrong password, and strict field cleaning on the server.
 - **Accessibility:** semantic dialogs for the place sheet and lightbox, `aria-label`s that follow the language, the forecast strip labelled for screen readers, and Tamil text marked with `lang` so it gets the Tamil font.
 
@@ -281,12 +249,11 @@ flowchart LR
   IOSS --> X["xcodebuild, simulator or device"]
 ```
 
-*Runtime dependencies are only for the API functions: `@vercel/blob`, `@anthropic-ai/sdk` and `zod`.*
+*The only runtime dependency is `@vercel/blob`, for the admin API functions.*
 
 ## Known limits and next steps
 
-- Farm books live on one device; there is no sync between phones yet (Farm Manager's Catalyst server was not carried over). Backup and restore is a JSON file from Settings.
-- The health check's rate limit is per server instance; the hard cap is the API key's own spend limit.
+- The farm profile lives on one device; there is no sync between phones yet. Backup and restore is a JSON file from Settings.
 - Water and drying figures are typical guide values, not measurements from the farmer's own field or dryer.
 - Advice rules are general thresholds, not crop-specific; the app says so and points farmers to their local KVK.
 - Climate figures make up most of the 62 unverified claims, and the 48 later crops have not had the same claim-by-claim check.

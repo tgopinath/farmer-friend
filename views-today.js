@@ -1,11 +1,11 @@
 // "Today on your farm": the weather and its advice, one ranked list of what needs attention across
-// Water, Farm, Drying and Crops, a glance at each section, then this month's sowing and harvest.
+// Water, Drying and Crops, a glance at each section, then this month's sowing and harvest.
+// Livestock and farm books are in the standalone Farm Manager app (one small link at the end).
+const FARM_MANAGER_URL = 'https://farm-manager-lemon.vercel.app';
 function attnRow(x) {
   const D = L.attDetail, sec = `<span class="sec-tag ${x.section}">${esc(L.section[x.section])}</span>`;
   let title = '', detail = '', action = '', ic = 'check';
-  if (x.section === 'farm') {
-    const r = x.item; title = remTitle(r); detail = remDetail(r); action = remAction(r); ic = REM_ICON[r.kind];
-  } else if (x.section === 'water' && x.kind === 'water.rain') {
+  if (x.section === 'water' && x.kind === 'water.rain') {
     title = L.att['water.rain'](nf(x.item.rain), relDay(x.item.date, true)); detail = D.recharge; ic = 'rain';
     action = `<a class="btn btn-outline sm" href="#/water/rain">${esc(L.act.rain)}</a>`;
   } else if (x.section === 'water') {
@@ -55,6 +55,7 @@ function viewToday() {
       ${sowNext.length ? `<section class="section"><div class="section-head"><div><h2>${L.getReady(monthName(nextM))}</h2><p>${L.getReadySub}</p></div></div><div class="mini-list">${sowNext.map(miniRow).join('')}</div></section>` : ''}
       <section class="section"><div class="section-head"><div><h2>${L.makeOnFarm}</h2><p>${L.makeOnFarmSub}</p></div><a class="link" href="#/organic">${L.seeAll(COMPOSTS.length)}${icon('next')}</a></div>
         <div class="org-grid">${['jeevamrutham', 'vermicompost', 'neemastra'].map(inputById).map(orgCard).join('')}</div></section>
+      <p class="farm-manager-link">${esc(L.fmLink)} <a class="link" href="${FARM_MANAGER_URL}" target="_blank" rel="noopener">${esc(L.fmOpen)}<span aria-hidden="true">&nbsp;↗</span></a></p>
       ${disclaimerHtml()}
     </div>`;
 }
@@ -67,9 +68,9 @@ function bindToday() {
     const el = $('#weather'); if (!el) return;
     if (w) renderWeather(el, FFWx.ahead(w.d, 5), place());
     else if (failed) el.innerHTML = `<div class="weather-top"><span class="weather-icon">${icon('cloud')}</span><div><b>${L.wxFail}</b><p class="muted" style="font-size:14px">${L.wxFailSub}</p></div></div>`;
-    const wd = wxDays.water(w), dd = wxDays.dry(w), adv = waterAdvice(wd), books = B.summary(farm.data, todayISO());
+    const wd = wxDays.water(w), dd = wxDays.dry(w), adv = waterAdvice(wd);
     const items = FFAttention.rank([
-      ...FFAttention.fromFarm(books.reminders), ...FFAttention.fromWater(adv), ...FFAttention.fromRain(wd.length ? W.rainOutlook(wd) : null),
+      ...FFAttention.fromWater(adv), ...FFAttention.fromRain(wd.length ? W.rainOutlook(wd) : null),
       ...FFAttention.fromDrying(dd), ...FFAttention.fromCrops(sowN, harvestN, todayISO()),
     ]);
     const n = FFAttention.counts(items);
@@ -77,11 +78,10 @@ function bindToday() {
       ${items.some(x => x.level !== 'info') ? '' : `<p class="empty">${icon('check')} ${esc(L.attnNone)}</p>`}
       <ul class="tasks">${items.slice(0, 9).map(attnRow).join('')}</ul>`;
     const due = adv.filter(x => x.advice && ['water', 'urgent'].includes(x.advice.key)), dueL = due.reduce((s, x) => s + x.advice.amount.litres, 0);
-    const head = B.SPECIES.reduce((t, sp) => t + (books.livestock[sp]?.head ?? 0), 0), sick = B.SPECIES.reduce((t, sp) => t + (books.livestock[sp]?.sick ?? 0), 0);
     $('#glance').innerHTML = [
       ['water', '#/water', 'drop', wd.length ? L.glanceWater(due.length, litres(dueL)) : L.w.fetching, `${farm.list('fields').length} · ${L.w.fieldsTitle}`],
       ['drying', '#/drying', 'sun', dd.length ? L.glanceDry(FFWx.rating(dd[0].f)) : L.w.fetching, dd.length ? L.attDetail.inside(nf(dd[0].house), nf(dd[0].houseRH)) : ''],
-      ['farm', '#/farm', 'paw', L.glanceFarm(nf(head), sick), L.glanceNet(money(books.month.net))],
+      ['crops', `#/seasons/month/${m}`, 'leaf', L.glanceCrops(sowN), L.glanceHarvest(harvestN)],
     ].map(([k, href, ic, a, b]) => `<a class="card glance-card ${k}" href="${href}"><span class="org-icon">${icon(ic)}</span><div><span class="eyebrow">${esc(L.glance[k])}</span><b>${esc(a)}</b><small>${esc(b)}</small></div>${icon('next')}</a>`).join('');
   });
 }
@@ -97,11 +97,9 @@ function viewSettings() {
         <p class="muted fine">${esc(L.s.geoNote)}</p></section>
       <section class="card panel"><div class="panel-head"><div><h2>${esc(L.s.lang)}</h2></div></div>
         <div class="seg" role="group" aria-label="${esc(L.s.lang)}"><button type="button" data-s="lang" data-v="en" class="${LANG === 'en' ? 'on' : ''}" aria-pressed="${LANG === 'en'}" lang="en">English</button><button type="button" data-s="lang" data-v="ta" class="${LANG === 'ta' ? 'on' : ''}" aria-pressed="${LANG === 'ta'}" lang="ta">தமிழ்</button></div></section>
-      <section class="card panel"><div class="panel-head"><div><h2>${esc(L.s.profile)}</h2><p>${esc(L.s.profileLine(d.fields.length, d.sources.length, d.animals.length))}</p></div></div>
+      <section class="card panel"><div class="panel-head"><div><h2>${esc(L.s.profile)}</h2><p>${esc(L.s.profileLine(d.fields.length, d.sources.length))}</p></div></div>
         <ul class="rows bare">
           <li><a href="#/water/fields"><span class="tile">${icon('drop')}</span><b class="grow">${esc(L.s.fields)} · ${esc(L.s.sources)}</b>${icon('next')}</a></li>
-          <li><a href="#/farm/animals"><span class="tile">${icon('paw')}</span><b class="grow">${esc(L.s.animals)}</b>${icon('next')}</a></li>
-          <li><a href="#/farm/money"><span class="tile">${icon('wallet')}</span><b class="grow">${esc(L.f.accounts)}</b>${icon('next')}</a></li>
         </ul></section>
       <section class="card panel"><div class="panel-head"><div><h2>${esc(L.s.data)}</h2><p>${esc(L.s.dataSub)}</p></div></div>
         <div class="row-btns"><button class="btn btn-outline" data-s="export">${esc(L.s.exportB)}</button>
@@ -123,7 +121,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', async e => {
   if (!e.target.matches('[data-s-import]') || !e.target.files[0]) return;
-  try { const d = JSON.parse(await e.target.files[0].text()); if (!d || !Array.isArray(d.fields) || !Array.isArray(d.animals)) throw 0; farm.replace({ ...d, sample: false }); rerender(); toast(L.s.imported); }
+  try { const d = JSON.parse(await e.target.files[0].text()); if (!d || !Array.isArray(d.fields)) throw 0; farm.replace({ ...d, sample: false }); rerender(); toast(L.s.imported); }
   catch { toast(L.s.badFile); }
 });
 

@@ -1,4 +1,4 @@
-// Tests for the shared layer and the logic ported from Water Manager, Solar Dry House and Farm Manager.
+// Tests for the shared layer and the logic ported from Water Manager and Solar Dry House.
 // Run: node --test tests/
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,8 +7,8 @@ import { readFileSync } from 'node:fs';
 const root = decodeURIComponent(new URL('..', import.meta.url).pathname);
 // The lib files are classic browser scripts that attach to `self`; run them against a plain object.
 const self = {};
-for (const f of ['wx', 'water', 'dry', 'farmbooks', 'attention', 'farmstore']) new Function('self', readFileSync(root + 'lib/' + f + '.js', 'utf8'))(self);
-const { FFWx, FFWater, FFDry, FFBooks, FFAttention, FFFarm } = self;
+for (const f of ['wx', 'water', 'dry', 'attention', 'farmstore']) new Function('self', readFileSync(root + 'lib/' + f + '.js', 'utf8'))(self);
+const { FFWx, FFWater, FFDry, FFAttention, FFFarm } = self;
 
 // A synthetic Open-Meteo reply: 30 past days, today, 15 ahead.
 function reply({ today = '2026-11-19', rain = () => 0, prob = () => 10, rad = () => 22, rh = () => 60, et0 = () => 5 } = {}) {
@@ -89,44 +89,7 @@ test('drying: days to moisture, dried weight, ready date', () => {
   assert.equal(b.slow, 0);
 });
 
-test('farm books: reminders keep Farm Manager rules and ranking', () => {
-  const data = FFFarm.sample('2026-11-19');
-  const r = FFBooks.reminders(data, '2026-11-19');
-  const kinds = r.map(x => x.kind + ':' + x.level);
-  // PPR 2 days late, pump service 1 day late, layer mash 3 days left (≤ 5), Raja sick, Lasota in 3 days, tank in 3 days.
-  assert.ok(kinds.includes('vaccination:overdue'));
-  assert.ok(kinds.includes('maintenance:overdue'));
-  assert.ok(kinds.includes('feed:warning'));
-  assert.ok(kinds.includes('health:warning'));
-  assert.ok(kinds.includes('vaccination:due'));
-  const rank = { overdue: 0, warning: 1, due: 2 };
-  for (let i = 1; i < r.length; i++) assert.ok(rank[r[i - 1].level] <= rank[r[i].level], 'sorted by level');
-  // Given vaccinations and far-off ones do not show.
-  assert.ok(!r.some(x => x.vaccine === 'ET' || x.vaccine === 'FMD'));
-  const layer = r.find(x => x.item === 'Layer mash');
-  assert.equal(layer.daysLeft, 3);
-});
-
-test('farm books: stock days left, balances, maintenance, summary', () => {
-  assert.deepEqual(FFBooks.stockLevel({ quantity: 45, dailyUse: 14, minLevel: 30 }), { quantity: 45, daysLeft: 3, low: true });
-  assert.deepEqual(FFBooks.stockLevel({ quantity: 600, dailyUse: 45, minLevel: 150 }), { quantity: 600, daysLeft: 13, low: false });
-  assert.equal(FFBooks.stockLevel({ quantity: 4, minLevel: 2 }).daysLeft, null);
-  assert.equal(FFBooks.maintenanceDue({ lastDone: '2026-10-23', everyDays: 30 }), '2026-11-22');
-  assert.equal(FFBooks.maintenanceDue({ dueDate: '2026-11-18' }), '2026-11-18');
-  const data = FFFarm.sample('2026-11-19');
-  const feeds = FFBooks.feedDays(data.inventory);
-  assert.deepEqual(feeds.map(f => f.name), ['Layer mash', 'Green fodder', 'Goat pellets']);
-  const s = FFBooks.summary(data, '2026-11-19');
-  assert.equal(s.livestock.chicken.head, 155);
-  assert.equal(s.livestock.goat.sick, 1);
-  const b = FFBooks.accountBalances(data.accounts, data.transactions);
-  assert.equal(b.find(x => x.id === 'cash').balance, 3000 - 1800 - 900);
-  assert.equal(s.totalBalance, b.reduce((t, x) => t + x.balance, 0));
-});
-
 test('attention: one ranked list across sections', () => {
-  const data = FFFarm.sample('2026-11-19');
-  const farm = FFAttention.fromFarm(FFBooks.reminders(data, '2026-11-19'));
   const water = FFAttention.fromWater([
     { field: { id: 'a' }, advice: { key: 'urgent', t: { date: '2026-11-19' } } },
     { field: { id: 'b' }, advice: { key: 'ok', t: { date: '2026-11-19' } } },
@@ -135,11 +98,12 @@ test('attention: one ranked list across sections', () => {
   assert.equal(water.length, 2, 'fields with enough water are left out');
   const drying = FFAttention.fromDrying([{ date: '2026-11-19', f: 1, rain: 5 }]);
   const crops = FFAttention.fromCrops(12, 3, '2026-11-19');
-  const all = FFAttention.rank([...crops, ...drying, ...water, ...farm]);
+  const all = FFAttention.rank([...crops, ...drying, ...water]);
   assert.equal(all[0].level, 'now');
   assert.equal(all[all.length - 1].level, 'info');
   for (let i = 1; i < all.length; i++) assert.ok(FFAttention.LEVEL_RANK[all[i - 1].level] <= FFAttention.LEVEL_RANK[all[i].level]);
   assert.equal(FFAttention.fromDrying([{ date: 'x', f: 0.3, rain: 80 }])[0].level, 'soon');
+  assert.ok(!('fromFarm' in FFAttention), 'livestock reminders moved to Farm Manager');
   assert.deepEqual(FFAttention.counts(all).info, 3);
 });
 
@@ -149,17 +113,29 @@ test('farm store: one profile, sample data, CRUD with undo, reset', () => {
   const s = FFFarm.create(storage);
   assert.ok(s.data.sample);
   assert.equal(s.list('fields').length, 4);
-  const a = s.add('animals', { species: 'cow', name: 'Kaveri', count: 1, status: 'healthy' });
-  assert.ok(FFFarm.create(storage).find('animals', a.id), 'saved to storage');
-  s.update('animals', a.id, { status: 'sick' });
-  assert.equal(s.find('animals', a.id).status, 'sick');
-  const { gone, i } = s.remove('animals', a.id);
-  assert.equal(s.find('animals', a.id), undefined);
-  s.restore('animals', gone, i);
-  assert.ok(s.find('animals', a.id));
+  assert.ok(!('animals' in s.data), 'the sample has no livestock books any more');
+  const f = s.add('fields', { name: 'North plot', crop: 'okra', acres: 0.5, soil: 'red', method: 'drip', sourceId: 's-bore' });
+  assert.ok(FFFarm.create(storage).find('fields', f.id), 'saved to storage');
+  s.update('fields', f.id, { acres: 1 });
+  assert.equal(s.find('fields', f.id).acres, 1);
+  const { gone, i } = s.remove('fields', f.id);
+  assert.equal(s.find('fields', f.id), undefined);
+  s.restore('fields', gone, i);
+  assert.ok(s.find('fields', f.id));
   s.reset('empty');
-  assert.equal(s.list('animals').length, 0);
+  assert.equal(s.list('fields').length, 0);
   assert.equal(s.data.sample, false);
   s.reset('sample');
-  assert.equal(s.list('animals').length, 7);
+  assert.equal(s.list('fields').length, 4);
+});
+
+test('farm store: livestock records saved before the split load without errors and are kept as they were', () => {
+  const old = { v: 1, sample: false, fields: [{ id: 'x', name: 'Old plot' }], sources: [], animals: [{ id: 'raja', species: 'goat' }], transactions: [{ id: 't', amount: 5 }] };
+  const mem = new Map([[FFFarm.KEY, JSON.stringify(old)]]);
+  const storage = { getItem: k => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v) };
+  const s = FFFarm.create(storage);
+  assert.equal(s.list('fields').length, 1);
+  assert.deepEqual(s.data.animals, old.animals, 'left untouched, just unused');
+  s.add('fields', { name: 'New plot' });
+  assert.equal(JSON.parse(mem.get(FFFarm.KEY)).transactions.length, 1);
 });

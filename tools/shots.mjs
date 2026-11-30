@@ -39,7 +39,7 @@ try {
   };
   await grab('#/', 'home', { wait: 7000 });
   await grab('#/water', 'water-ta', { lang: 'ta', wait: 7000 });
-  await grab('#/farm', 'farm', { wait: 4000 });
+  await grab('#/water/field/s-tom', 'field', { wait: 7000 });
   await grab('#/drying/m/turmeric', 'drying', { wait: 6000 });
   await grab('#/crop/rice', 'crop-ta', { lang: 'ta', wait: 6000 });
   await grab('#/organic/jeevamrutham', 'organic', { wait: 5000, js: "const i=document.querySelector('#areaIn'); i.value='2'; i.dispatchEvent(new Event('input')); scrollTo(0, document.querySelector('#calc').offsetTop - 120)" });

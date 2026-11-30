@@ -40,7 +40,7 @@ function keys(en, ta, path) {
   if (ta === undefined) return errs.push(`ui.${path}: missing in Tamil`);
   if (en && typeof en === 'object' && !Array.isArray(en)) for (const k of Object.keys(en)) keys(en[k], ta?.[k], path ? path + '.' + k : k);
 }
-for (const k of ['tabs', 'titles', 'cropsNav', 'common', 'level', 'section', 'att', 'attDetail', 'act', 'glance', 'w', 'd', 'f', 's']) keys(I18N.en[k], I18N.ta[k], k);
+for (const k of ['tabs', 'titles', 'cropsNav', 'common', 'level', 'section', 'att', 'attDetail', 'act', 'glance', 'w', 'd', 's']) keys(I18N.en[k], I18N.ta[k], k);
 const only = process.argv[2];
 const shown = only ? errs.filter(e => e.includes(only)) : errs;
 console.log(shown.length ? shown.join('\n') : 'OK: Tamil data matches English shape and numbers' + (only ? ` (${only})` : ''));

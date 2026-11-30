@@ -45,8 +45,6 @@ const dur = m => {
   const h = Math.floor(m / 60), mm = Math.round(m % 60);
   return LANG === 'ta' ? (h ? `${h} மணி ${mm} நிமி` : `${mm} நிமி`) : (h ? `${h} h ${mm} m` : `${mm} min`);
 };
-const money = n => (n < 0 ? '−' : '') + '₹' + Math.abs(Math.round(n)).toLocaleString('en-IN');
-const compactMoney = n => { const a = Math.abs(n), s = n < 0 ? '−' : ''; return a >= 1e5 ? `${s}₹${nf(a / 1e5, 1)}${LANG === 'ta' ? ' லட்.' : 'L'}` : a >= 1e3 ? `${s}₹${nf(a / 1e3, a >= 1e4 ? 0 : 1)}k` : `${s}₹${nf(a)}`; };
 const dateObj = s => new Date(String(s).slice(0, 10) + 'T00:00');
 const shortDate = s => dateObj(s).toLocaleDateString(L.locale, { day: 'numeric', month: 'short' });
 const dayName = (s, long) => dateObj(s).toLocaleDateString(L.locale, long ? { weekday: 'long', day: 'numeric', month: 'short' } : { weekday: 'short' });

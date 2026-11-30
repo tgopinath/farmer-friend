@@ -673,15 +673,8 @@ function route() {
     else if (b === 'guide') html = viewDryGuide();
     else { html = viewDrying(); after = bindDrying; }
   }
-  else if (a === 'farm') {
-    tab = 'farm';
-    if (b === 'animals') { html = viewFarmAnimals(c); after = () => bindFarmAnimals(c); }
-    else if (b === 'animal') html = viewFarmAnimal(c);
-    else if (b === 'money') html = viewFarmMoney();
-    else if (b === 'stock') html = viewFarmStock();
-    else if (b === 'health') { html = viewFarmHealth(c); after = bindFarmHealth; }
-    else html = viewFarm();
-  }
+  // Livestock and farm books moved back to the standalone Farm Manager app; old links land on Today.
+  else if (a === 'farm') { location.replace('#/'); return; }
   else if (a === 'settings') { html = viewSettings(); }
   else if (a === 'profile') { html = viewProfile(); after = bindProfile; }
   else html = notFound();
@@ -708,14 +701,12 @@ function sideSubItems(tab) {
   if (tab === 'crops') return [['crops', '#/crops', L.cropsNav.crops], ['seasons', '#/seasons', L.cropsNav.seasons], ['compost', '#/organic', L.cropsNav.compost]];
   if (tab === 'water') return [['today', '#/water', L.w.nav.today], ['fields', '#/water/fields', L.w.nav.fields], ['rain', '#/water/rain', L.w.nav.rain], ['use', '#/water/use', L.w.nav.use]];
   if (tab === 'drying') return [['today', '#/drying', L.d.nav.today], ['materials', '#/drying/materials', L.d.nav.materials], ['plan', '#/drying/plan', L.d.nav.plan], ['guide', '#/drying/guide', L.d.nav.guide]];
-  if (tab === 'farm') return [['overview', '#/farm', L.f.nav.overview], ['animals', '#/farm/animals', L.f.nav.animals], ['money', '#/farm/money', L.f.nav.money], ['stock', '#/farm/stock', L.f.nav.stock], ['health', '#/farm/health', L.f.nav.health]];
   return [];
 }
 function sideSubOn(a, b, tab) {
   if (tab === 'crops') return a === 'seasons' ? 'seasons' : a === 'organic' || a === 'compost' ? 'compost' : 'crops';
   if (tab === 'water') return b === 'field' ? 'fields' : b || 'today';
   if (tab === 'drying') return b === 'm' ? 'materials' : b || 'today';
-  if (tab === 'farm') return b === 'animal' ? 'animals' : b || 'overview';
   return '';
 }
 function renderSideSub(a, b, tab) {
@@ -737,9 +728,6 @@ function upOf(a, b, c) {
   if (a === 'water' && b) return ['#/water', T.water];
   if (a === 'drying' && b === 'm') return ['#/drying/materials', L.d.nav.materials];
   if (a === 'drying' && b) return ['#/drying', T.drying];
-  if (a === 'farm' && b === 'animal') return ['#/farm/animals', L.f.nav.animals];
-  if (a === 'farm' && b === 'animals' && c) return ['#/farm/animals', L.f.nav.animals];
-  if (a === 'farm' && b) return ['#/farm', T.farm];
   return null;
 }
 function pageTitle(a, b, c, tab) {
@@ -748,9 +736,8 @@ function pageTitle(a, b, c, tab) {
   if (a === 'organic' && inputById(b)) return inputById(b).name + app;
   if (a === 'water' && b === 'field' && farm.find('fields', c)) return dn(farm.find('fields', c).name) + app;
   if (a === 'drying' && b === 'm' && DRY_BY_ID[c]) return mat(DRY_BY_ID[c]).name + app;
-  if (a === 'farm' && b === 'animal' && farm.find('animals', c)) return animalName(farm.find('animals', c)) + app;
-  const sub = { water: L.w.nav, drying: L.d.nav, farm: L.f.nav }[a];
-  if (sub && b) { const k = { fields: 'fields', rain: 'rain', use: 'use', materials: 'materials', plan: 'plan', guide: 'guide', animals: 'animals', money: 'money', stock: 'stock', health: 'health' }[b]; if (k && sub[k]) return sub[k] + app; }
+  const sub = { water: L.w.nav, drying: L.d.nav }[a];
+  if (sub && b) { const k = { fields: 'fields', rain: 'rain', use: 'use', materials: 'materials', plan: 'plan', guide: 'guide' }[b]; if (k && sub[k]) return sub[k] + app; }
   if (a === 'seasons') return L.titles.seasons + app;
   if (a === 'organic' || a === 'compost') return L.titles.compost + app;
   if (a === 'settings') return L.titles.settings + app;
@@ -873,14 +860,14 @@ $('#placeInput').addEventListener('input', e => {
 
 /* ---------- Android app mode (Material Design 3, from the shared Kolam M3 kit) ----------
    Only inside the Android app (or ?app=android); in a browser KolamM3.init returns a stub. */
-const TAB_IDS = ['home', 'crops', 'water', 'drying', 'farm'];
-const TAB_HREF = { home: '#/', crops: '#/crops', water: '#/water', drying: '#/drying', farm: '#/farm' };
+const TAB_IDS = ['home', 'crops', 'water', 'drying'];
+const TAB_HREF = { home: '#/', crops: '#/crops', water: '#/water', drying: '#/drying' };
 const m3Actions = () => [
   { id: 'm3Place', icon: 'location_on', label: L.placeTitle, onClick: () => $('#placeBtn').click() },
   { id: 'm3Profile', icon: 'account_circle', label: L.titles.profile, href: '#/profile' },
   { id: 'm3Settings', icon: 'settings', label: L.titles.settings, href: '#/settings' },
 ];
-const M3_ICON = { home: 'dashboard', crops: 'eco', water: 'water_drop', drying: 'solar_power', farm: 'agriculture' };
+const M3_ICON = { home: 'dashboard', crops: 'eco', water: 'water_drop', drying: 'solar_power' };
 const m3 = window.KolamM3 ? KolamM3.init({
   primary: '#0077b6', title: 'FarmerFriend',
   destinations: TAB_IDS.map(id => ({ id, label: L.tabs[id], icon: M3_ICON[id], href: TAB_HREF[id] })),
@@ -899,7 +886,7 @@ m3Relabel();
 /* ---------- iOS app mode (Apple HIG, from the shared Kolam iOS kit) ----------
    Only inside the iOS app (FarmerFriend-iOS shell) or with ?app=ios; KolamIOS.init returns null in a browser. */
 const svgUse = id => `<svg class="ios-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-${id}"/></svg>`;
-const IOS_ICON = { home: 'square.grid.2x2', crops: 'leaf', water: svgUse('drop'), drying: svgUse('dryhouse'), farm: svgUse('barn') };
+const IOS_ICON = { home: 'square.grid.2x2', crops: 'leaf', water: svgUse('drop'), drying: svgUse('dryhouse') };
 const IOS_TABS = () => TAB_IDS.map(id => ({ id, label: L.tabs[id], icon: IOS_ICON[id], href: TAB_HREF[id] }));
 const iosActions = () => [
   { id: 'iosPlace', icon: svgUse('pin'), label: L.placeTitle, onClick: () => $('#placeBtn').click() },

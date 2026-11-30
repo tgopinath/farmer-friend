@@ -1,4 +1,4 @@
-/* Styles for the sections that joined FarmerFriend (Water, Drying, Farm), the combined Today and Settings.
+/* Styles for the sections that joined FarmerFriend (Water, Drying), the combined Today and Settings.
    Built on the same Kolam tokens and FarmerFriend aliases as styles.css; status colours use Kolam's
    text-safe --success / --warning / --danger / --info on their -soft tints (WCAG AA in light, dark and contrast). */
 
@@ -76,8 +76,6 @@ button.link { background: none; border: 0; padding: 0; cursor: pointer; }
 .rows .end { text-align: right; display: grid; justify-items: end; gap: 4px; }
 .rows > li > a > svg:last-child { color: var(--muted); }
 .rows .empty { color: var(--muted); }
-.sp { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--ink-2); flex: none; }
-.sp.big { width: 52px; height: 52px; } .sp.big svg { width: 28px; height: 28px; }
 
 /* Tasks: the Needs attention list */
 .tasks { list-style: none; margin: 0; padding: 0; }
@@ -107,7 +105,8 @@ button.link { background: none; border: 0; padding: 0; cursor: pointer; }
 .glance-card > svg:last-child { color: var(--muted); }
 .glance-card .org-icon { background: var(--primary-soft); color: var(--primary-text); }
 .glance-card.drying .org-icon { background: var(--warning-soft); color: var(--warning); }
-.glance-card.farm .org-icon { background: var(--accent-soft); color: var(--accent-text); }
+.glance-card.crops .org-icon { background: var(--success-soft); color: var(--success); }
+.farm-manager-link { margin: 24px 0 0; font-size: 14px; color: var(--muted); }
 .season-card.slim { min-height: 0; margin-top: 28px; padding: 24px; }
 .season-card.slim h2 { font-size: clamp(24px, 3.4vw, 32px); font-weight: 900; margin: 0 0 8px; max-width: 22ch; }
 .season-card.slim .actions { padding-top: 16px; }
@@ -264,41 +263,7 @@ a.note-card:hover { border-color: var(--primary); }
 .trouble th { text-align: left; font-size: 13px; color: var(--muted); padding: 12px 14px; }
 .trouble td { vertical-align: top; }
 
-/* ---------- Farm ---------- */
-.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-@media (max-width: 900px) { .kpis { grid-template-columns: 1fr 1fr; } }
-.kpi { padding: 14px 16px; display: grid; gap: 4px; }
-.kpi:hover { border-color: var(--primary); }
-.kpi small { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; font-weight: 700; }
-.kpi small svg { width: 16px; height: 16px; }
-.kpi b { font: 900 26px/1.1 var(--font-display); font-variant-numeric: tabular-nums; }
-.kpi span { font-size: 13px; color: var(--ink-2); }
-.feed-row { gap: 14px; }
-.feed-row > div:first-child { width: 160px; flex: none; }
-@media (max-width: 600px) { .feed-row > div:first-child { width: 110px; } }
-.days { font: 700 13px var(--font-mono); white-space: nowrap; min-width: 64px; text-align: right; color: var(--ink-2); }
-.days.danger { color: var(--danger); } .days.warn { color: var(--warning); } .days.ok { color: var(--success); }
-.bars2 { display: grid; gap: 12px; }
-.mchart { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; align-items: end; }
-.mcol { display: grid; justify-items: center; gap: 6px; padding: 6px 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--ink-2); }
-.mcol:hover { background: var(--surface-2); } .mcol.on { background: var(--primary-soft); color: var(--primary-text); } .mcol.dim .mbars { opacity: .35; }
-.mbars { display: flex; align-items: flex-end; gap: 3px; height: 140px; }
-.mbars i { width: 12px; border-radius: 3px; display: block; } .mbars .inc { background: var(--success); } .mbars .exp { background: var(--accent); }
-.ml { font-size: 12.5px; font-weight: 700; }
-.inc-t { color: var(--success); } .exp-t { color: var(--accent-text); }
-.chip-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
-.first-tight { margin-top: 8px; }
-.field-label { font-weight: 700; font-size: 14px; }
-.hc-body { display: grid; gap: 12px; }
-.hc-body .chips.scroll { margin: 0; padding: 2px 0; }
 .chip svg { width: 15px; height: 15px; vertical-align: -3px; margin-right: 4px; }
-.file-btn { cursor: pointer; justify-self: start; }
-.hc-photo { margin: 0; } .hc-photo img { max-height: 280px; border-radius: var(--radius-md); background: var(--surface-2); }
-.assess { padding: 16px; display: grid; gap: 8px; }
-.assess.danger { border-color: var(--danger); } .assess.warn { border-color: var(--warning); } .assess.ok { border-color: var(--success); }
-.assess-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .assess-head small { color: var(--muted); }
-.assess-sum { font-size: 15.5px; } .assess h3 { font-size: 15px; margin-top: 6px; } .assess ul { margin: 0; padding-left: 20px; font-size: 14.5px; }
-.assess .note { margin-top: 0; }
 
 /* ---------- Settings ---------- */
 .settings { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
@@ -335,7 +300,6 @@ a.note-card:hover { border-color: var(--primary); }
 @media (min-width: 861px) { .toast { bottom: 24px; } }
 
 /* ---------- Tamil: longer words need room ---------- */
-.lang-ta .kpi b { font-size: 23px; }
 .lang-ta .tabs a span { white-space: nowrap; }
 @media (max-width: 860px) { .lang-ta .tabs a { font-size: 11px; letter-spacing: 0; padding: 6px 2px; } }
 @media (max-width: 380px) { .lang-ta .tabs a { font-size: 10.5px; } }
@@ -346,7 +310,6 @@ html.k-android .subnav { background: transparent; padding: 0; gap: 8px; border-r
 html.k-android .subnav a { height: 32px; min-height: 32px; padding: 0 16px; border-radius: var(--md-sys-shape-corner-small); box-shadow: inset 0 0 0 1px var(--md-sys-color-outline); color: var(--md-sys-color-on-surface-variant); font: var(--md-sys-typescale-label-large); }
 html.k-android .subnav a.on { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); box-shadow: none; }
 html.k-android .badge { border-radius: var(--md-sys-shape-corner-small); }
-html.k-android .kpi b { font: var(--md-sys-typescale-headline-small); }
 html.k-android .wcard, html.k-android .task .tile { border-radius: var(--md-sys-shape-corner-medium); }
 html.k-android .form-sheet { border-radius: var(--md-sys-shape-corner-extra-large); background: var(--md-sys-color-surface-container-high); border: 0; }
 html.k-android .field select, html.k-android .field textarea, html.k-android .dform input, html.k-android .dform select, html.k-android .inline-field input { min-height: 56px; border-radius: var(--md-sys-shape-corner-extra-small); border-color: var(--md-sys-color-outline); background: transparent; }
@@ -358,14 +321,14 @@ html.k-ios .subnav { background: var(--ios-fill3); padding: 2px; }
 html.k-ios .subnav a { min-height: 32px; padding: 0 14px; font: 500 13px/32px var(--ios-font); color: var(--ios-label); }
 html.k-ios .subnav a.on { background: var(--ios-elevated, #fff); color: var(--ios-label); font-weight: 600; box-shadow: 0 3px 8px rgba(0,0,0,.12), 0 1px 1px rgba(0,0,0,.04); }
 html.k-ios .badge, html.k-ios .wpill { font-family: var(--ios-font); }
-html.k-ios .kpi b, html.k-ios .dtemp { font-family: var(--ios-font-display); }
+html.k-ios .dtemp { font-family: var(--ios-font-display); }
 html.k-ios .form-sheet { border-radius: 14px; border: 0; background: var(--ios-grouped2); }
 html.k-ios .field select, html.k-ios .field textarea, html.k-ios .dform input, html.k-ios .dform select { border-radius: 10px; border: 0; background: var(--ios-fill3); }
 html.k-ios .rows > li { border-top-color: var(--ios-separator, var(--line)); }
 html.k-ios .toast { border-radius: 14px; }
 html.k-android body.lang-ta .md-nav-label { font-size: 11.5px; letter-spacing: 0; text-overflow: clip; overflow: visible; }
 @media (max-width: 360px) { html.k-android body.lang-ta .md-nav-label { font-size: 10.5px; } }
-.task, .wcard, .assess, .glance-card, .kpi { color: var(--ink); }
+.task, .wcard, .glance-card { color: var(--ink); }
 @media (max-width: 600px) {
   .task { flex-wrap: wrap; }
   .task > div { flex: 1 1 calc(100% - 46px); }
@@ -373,7 +336,7 @@ html.k-android body.lang-ta .md-nav-label { font-size: 11.5px; letter-spacing: 0
 }
 @media (max-width: 420px) { .topbar .brand-name { display: none; } .settings-btn { width: 40px; height: 40px; } }
 .wcards { grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); }
-.wcards > *, .cols > *, .kpis > *, .glance > *, .settings > *, .calc-grid > * { min-width: 0; }
+.wcards > *, .cols > *, .glance > *, .settings > *, .calc-grid > * { min-width: 0; }
 .wcard-body .amount, .wcard-body .detail { overflow-wrap: anywhere; }
 .org-layout > *, .mini-stack > * { min-width: 0; }
 @media (max-width: 420px) {
