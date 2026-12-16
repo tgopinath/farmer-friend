@@ -72,7 +72,7 @@ flowchart TD
   T --> Set["Settings: sample farm or empty farm,<br>backup and restore, language"]
 ```
 
-*There are four sections (Dashboard, Crops, Water, Drying); Organic inputs and Seasons sit inside Crops. On wide web screens they form a left sidebar: the open section lists its own pages under its name, and the profile, place and Settings sit at the bottom (from 861 to 1180 px it narrows to an icon rail). Phones keep the bottom tab bar, and the Android and iOS apps keep their native bars. The English and தமிழ் switch lives in Settings and works on every screen, and every tab label fits in Tamil in the Material 3 and iOS tab bars (`tools/smoke.mjs` fails on a clipped label). Profile (`#/profile`) is a guest login for now: name, farm name and village kept in localStorage (`ff.profile`); sign-in will come later.*
+*There are five sections (Dashboard, Crops, Water, Drying, Help); Organic inputs, Seasons and the Crop doctor sit inside Crops, and Schemes, Market prices, Ask an expert and Buy inputs inside Help. On wide web screens they form a left sidebar: the open section lists its own pages under its name, and the profile, place and Settings sit at the bottom (from 861 to 1180 px it narrows to an icon rail). Phones keep the bottom tab bar, and the Android and iOS apps keep their native bars. The English and தமிழ் switch lives in Settings and works on every screen, and every tab label fits in Tamil in the Material 3 and iOS tab bars (`tools/smoke.mjs` fails on a clipped label). Profile (`#/profile`) is a guest login for now: name, farm name and village kept in localStorage (`ff.profile`); sign-in will come later.*
 
 ## Data flow and state
 
@@ -156,7 +156,7 @@ sequenceDiagram
 | localStorage | `ff.dryTarget`, `ff.dryArea` | Drying target moisture and tray area |
 | localStorage | `ff.customPlants` | Last admin plant list, so it shows offline |
 | sessionStorage | `ffAdmin` | Admin sign-in for the current tab |
-| Cache Storage | `ff-shell-v15-no-farm`, `ff-img-v2` | App files, fonts and Kolam kits; local crop and drying images and iNaturalist photos. `/api/` is never cached |
+| Cache Storage | `ff-shell-v16-help`, `ff-img-v2` | Every app and data file (precached on install), fonts and Kolam kits; local crop and recipe photos (warmed in the background from `sw-assets.js`), drying and iNaturalist photos as seen. `/api/` is never cached |
 | Vercel Blob | `plants.json`, `photos/*` | Admin-added plants and their photos |
 
 ## Key modules
@@ -177,7 +177,8 @@ sequenceDiagram
 | `sources.js` | References per crop and input (TNAU, ICAR, NHB, MANAGE, state departments) and the fact-check report |
 | `images.js`, `images-local.js`, `media*.js`, `videos*.js` | Main photo per crop, local thumbnails, gallery and pest photos, vetted YouTube videos |
 | `api/_store.js`, `api/plants.js`, `api/upload.js` | Blob read and write, Basic-auth check with constant-time compare, plant validation, photo upload (JPEG, PNG or WebP, up to 4 MB) |
-| `sw.js` | Network first for app files with cache fallback; cache first for images |
+| `sw.js`, `sw-assets.js` | Precaches every app and data file; network first with cache fallback (ignoring query strings, index.html for any page); cache first for images; warms the 88 local crop and recipe photos |
+| `data-help.js`, `lib/doctor.js`, `views-help.js` | Help section (schemes with sources and a checked-on date, price links, helplines, input sources), the Crop doctor (each crop's sourced pests sorted by symptom) and WhatsApp sharing |
 | `tools/` | `check-crops.mjs` and `check-ta.mjs` validate data; `fetch-images.mjs` and `local-thumbs.mjs` pin and copy photos; `captions.mjs` lists missing Tamil captions; `shots.mjs` takes portfolio screenshots; `smoke.mjs` opens every screen in English and Tamil, at 390 and 1440 px, in the web, Android and iOS looks, and fails on console errors, sideways overflow or clipped tab labels |
 
 ### The calculator
@@ -227,7 +228,7 @@ The original 30 crops and 10 inputs were fact-checked claim by claim: 506 claims
 
 ## Offline, performance, privacy and accessibility
 
-- **Offline:** every app file is cached on install. App files are fetched from the network first and fall back to the cache, so updates show at once when online; images are served from the cache first.
+- **Offline:** every app and data file is cached on install, and the local crop and recipe photos right after; `tools/offline.mjs` stops the local server and opens 22 screens in both languages. App files are fetched from the network first and fall back to the cache, so updates show at once when online; images are served from the cache first.
 - **Speed:** crop grid thumbnails are local 420 px copies in `img/crops`, because Wikimedia rate-limits bursts of hot-linked images. Videos load only when tapped (a thumbnail first, then the embed).
 - **Privacy:** no accounts for farmers and no analytics. The farmer's location and farm profile are stored only on the device; the location is rounded and sent only to Open-Meteo.
 - **Admin security:** Basic auth over HTTPS, constant-time comparison of hashed values, an 800 ms delay on a wrong password, and strict field cleaning on the server.
@@ -259,6 +260,7 @@ flowchart LR
 - Climate figures make up most of the 62 unverified claims, and the 48 later crops have not had the same claim-by-claim check.
 - Admin plants are stored as one JSON file, which is fine for a handful of editors but has no edit history or conflict handling.
 - The APK is a debug build, installed by side-loading.
+- Market prices are links to Agmarknet, e-NAM and Uzhavar Sandhai pages, because the data.gov.in price API needs a key that cannot be kept secret in a public web app. The Crop doctor works from symptoms, not photo recognition. Schemes are hand-checked and dated (`HELP_CHECKED`), so they need a periodic re-check.
 
 ---
 

@@ -4,7 +4,7 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
 const root = decodeURIComponent(new URL('..', import.meta.url).pathname);
 const load = f => existsSync(root + f) ? readFileSync(root + f, 'utf8') : '';
 const more = readdirSync(root).filter(f => /^data-crops-more-\d+\.js$/.test(f)).sort();
-const src = ['images.js', 'data-crops.js', ...more, 'data-compost.js', 'data-ta-crops-1.js', 'data-ta-crops-2.js', 'data-ta-compost.js', 'data-dry.js', 'data-ta-dry.js', 'data-water.js', 'data-ta-water.js', 'i18n.js', 'i18n-more.js'].map(load).join('\n')
+const src = ['images.js', 'data-crops.js', ...more, 'data-compost.js', 'data-ta-crops-1.js', 'data-ta-crops-2.js', 'data-ta-compost.js', 'data-dry.js', 'data-ta-dry.js', 'data-water.js', 'data-ta-water.js', 'i18n.js', 'i18n-more.js', 'data-help.js'].map(load).join('\n')
   .replace(/^const (\w+) =/gm, 'globalThis.$1 =');
 globalThis.window = globalThis;
 new Function(src)();
@@ -40,7 +40,20 @@ function keys(en, ta, path) {
   if (ta === undefined) return errs.push(`ui.${path}: missing in Tamil`);
   if (en && typeof en === 'object' && !Array.isArray(en)) for (const k of Object.keys(en)) keys(en[k], ta?.[k], path ? path + '.' + k : k);
 }
-for (const k of ['tabs', 'titles', 'cropsNav', 'common', 'level', 'section', 'att', 'attDetail', 'act', 'glance', 'w', 'd', 's']) keys(I18N.en[k], I18N.ta[k], k);
+for (const k of ['tabs', 'titles', 'cropsNav', 'common', 'level', 'section', 'att', 'attDetail', 'act', 'glance', 'w', 'd', 's', 'h']) keys(I18N.en[k], I18N.ta[k], k);
+// Help data (schemes, prices, experts, inputs, crop doctor): both languages present, same numbers.
+const pairs = (o, path) => {
+  if (Array.isArray(o)) return o.forEach((v, i) => pairs(v, `${path}[${i}]`));
+  if (!o || typeof o !== 'object') return;
+  if ('en' in o || 'ta' in o) {
+    if (!o.en || !o.ta) errs.push(`${path}: needs both en and ta`);
+    else if (nums(o.en) !== nums(o.ta)) errs.push(`${path}: numbers differ  EN[${nums(o.en)}]  TA[${nums(o.ta)}]`);
+    return;
+  }
+  for (const k in o) pairs(o[k], `${path}.${k}`);
+};
+pairs(globalThis.SCHEMES, 'help.schemes'); pairs(globalThis.PRICE_LINKS, 'help.prices'); pairs(globalThis.EXPERTS, 'help.experts');
+pairs(globalThis.BUY_LINKS, 'help.buy'); pairs(globalThis.DOCTOR_GROUPS, 'help.doctor');
 const only = process.argv[2];
 const shown = only ? errs.filter(e => e.includes(only)) : errs;
 console.log(shown.length ? shown.join('\n') : 'OK: Tamil data matches English shape and numbers' + (only ? ` (${only})` : ''));

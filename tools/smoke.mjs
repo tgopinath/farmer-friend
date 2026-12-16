@@ -13,7 +13,7 @@ const only = process.argv[2] || '';
 const ROUTES = ['#/', '#/crops', '#/seasons', '#/organic', '#/organic/jeevamrutham', '#/crop/rice', '#/sources',
   '#/water', '#/water/fields', '#/water/field/s-tom', '#/water/rain', '#/water/use',
   '#/drying', '#/drying/materials', '#/drying/m/turmeric', '#/drying/plan/red-chilli', '#/drying/guide',
-  '#/settings', '#/profile'];
+  '#/settings', '#/profile', '#/doctor', '#/doctor/tomato', '#/doctor/rice/stem', '#/help', '#/help/schemes', '#/help/prices', '#/help/expert', '#/help/buy'];
 const MODES = (process.env.MODES || 'web,android,ios').split(',');
 const LANGS = (process.env.LANGS || 'en,ta').split(',');
 const SIZES = (process.env.SIZES || '390,1440').split(',').map(Number);

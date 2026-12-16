@@ -226,7 +226,7 @@ function renderWeather(el, d, p) {
 }
 
 /* ---------- Seasons ---------- */
-const cropsNav = on => subnav([['crops', '#/crops', L.cropsNav.crops], ['seasons', '#/seasons', L.cropsNav.seasons], ['compost', '#/organic', L.cropsNav.compost]], on, L.titles.crops);
+const cropsNav = on => subnav([['crops', '#/crops', L.cropsNav.crops], ['seasons', '#/seasons', L.cropsNav.seasons], ['compost', '#/organic', L.cropsNav.compost], ['doctor', '#/doctor', L.cropsNav.doctor]], on, L.titles.crops);
 function viewSeasons(sel, month) {
   const m = nowMonth(), cur = seasonFor(m);
   const s = sel && SEASONS[sel] ? sel : cur;
@@ -354,6 +354,7 @@ function viewCrop(id) {
         <div class="sci">${esc(c.sci)}</div>
         <p class="intro">${esc(c.intro)}</p>
         <div class="tags">${seasonTags(c)}<span class="tag">${icon('drop')}${L.water[c.water]}</span>${sowingNow ? `<span class="tag" style="background:var(--green-soft);color:var(--green-text)">${icon('check')}${L.sowThisMonth}</span>` : ''}${c.custom ? `<span class="tag">${icon('sprout')}${L.addedByAdmin}</span>` : ''}</div>
+        ${shareRow(cropShareText(c))}
       </div>
     </div>
     ${c.custom ? `<p class="card season-about" style="margin-top:18px">${L.customNote}</p>` : ''}
@@ -375,7 +376,7 @@ function viewCrop(id) {
     ${videoBlock((VIDEOS.crops || {})[c.id], L.watchGrow, L.watchSub)}
 
     <section class="section">
-      <div class="section-head"><div><h2>${L.pests}</h2><p>${L.pestsSub}</p></div></div>
+      <div class="section-head"><div><h2>${L.pests}</h2><p>${L.pestsSub}</p></div><a class="link" href="#/doctor/${c.id}">${esc(L.h.doctor)}${icon('next')}</a></div>
       <div class="card pests">${c.pests.map(([n, t], i) => { const ph = ((MEDIA.pests || {})[c.id] || [])[i];
         const lb = ph ? LB.push({ ...ph, caption: n }) - 1 : -1;
         return `<div class="pest${ph ? ' has-photo' : ''}">${ph ? `<button type="button" class="pest-photo" data-lb="${lb}" aria-label="${esc(L.openPhoto)}: ${esc(n)}"><img src="${esc(ph.thumb || ph.src)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></button>` : ''}<b>${ph ? '' : icon('bug')}${esc(n)}</b><p>${esc(t)}</p></div>`; }).join('')}</div>
@@ -437,6 +438,7 @@ function viewInput(id) {
         <div class="ta">${esc(inputAlt(o))}</div>
         <p class="intro">${esc(o.summary)}</p>
         <div class="tags"><span class="tag">${icon('clock')}${esc(L.readyIn(o.time))}</span><span class="tag">${icon('check')}${esc(o.effort)}</span><span class="tag">${icon('scale')}${esc(L.cost(o.cost))}</span></div>
+        ${shareRow(inputShareText(o))}
       </div>
     </div>
 
@@ -675,6 +677,15 @@ function route() {
   }
   // Livestock and farm books moved back to the standalone Farm Manager app; old links land on Today.
   else if (a === 'farm') { location.replace('#/'); return; }
+  else if (a === 'doctor') { html = viewDoctor(b, c); after = () => bindDoctor(b, c); tab = 'crops'; }
+  else if (a === 'help') {
+    tab = 'help';
+    if (b === 'schemes') html = viewSchemes();
+    else if (b === 'prices') { html = viewPrices(); after = bindPrices; }
+    else if (b === 'expert') html = viewExpert();
+    else if (b === 'buy') html = viewBuy();
+    else html = viewHelp();
+  }
   else if (a === 'settings') { html = viewSettings(); }
   else if (a === 'profile') { html = viewProfile(); after = bindProfile; }
   else html = notFound();
@@ -698,13 +709,15 @@ function route() {
 }
 // Sidebar (wide screens): the open section lists its own pages under its name.
 function sideSubItems(tab) {
-  if (tab === 'crops') return [['crops', '#/crops', L.cropsNav.crops], ['seasons', '#/seasons', L.cropsNav.seasons], ['compost', '#/organic', L.cropsNav.compost]];
+  if (tab === 'crops') return [['crops', '#/crops', L.cropsNav.crops], ['seasons', '#/seasons', L.cropsNav.seasons], ['compost', '#/organic', L.cropsNav.compost], ['doctor', '#/doctor', L.cropsNav.doctor]];
+  if (tab === 'help') return [['overview', '#/help', L.h.nav.overview], ['schemes', '#/help/schemes', L.h.nav.schemes], ['prices', '#/help/prices', L.h.nav.prices], ['expert', '#/help/expert', L.h.nav.expert], ['buy', '#/help/buy', L.h.nav.buy]];
   if (tab === 'water') return [['today', '#/water', L.w.nav.today], ['fields', '#/water/fields', L.w.nav.fields], ['rain', '#/water/rain', L.w.nav.rain], ['use', '#/water/use', L.w.nav.use]];
   if (tab === 'drying') return [['today', '#/drying', L.d.nav.today], ['materials', '#/drying/materials', L.d.nav.materials], ['plan', '#/drying/plan', L.d.nav.plan], ['guide', '#/drying/guide', L.d.nav.guide]];
   return [];
 }
 function sideSubOn(a, b, tab) {
-  if (tab === 'crops') return a === 'seasons' ? 'seasons' : a === 'organic' || a === 'compost' ? 'compost' : 'crops';
+  if (tab === 'crops') return a === 'seasons' ? 'seasons' : a === 'organic' || a === 'compost' ? 'compost' : a === 'doctor' ? 'doctor' : 'crops';
+  if (tab === 'help') return b || 'overview';
   if (tab === 'water') return b === 'field' ? 'fields' : b || 'today';
   if (tab === 'drying') return b === 'm' ? 'materials' : b || 'today';
   return '';
@@ -724,6 +737,9 @@ function upOf(a, b, c) {
   if (a === 'organic' && b) return ['#/organic', L.cropsNav.compost];
   if (a === 'seasons' || a === 'organic' || a === 'compost') return ['#/crops', T.crops];
   if (a === 'sources' || a === 'settings' || a === 'profile') return ['#/', T.home];
+  if (a === 'doctor' && b) return ['#/doctor', L.cropsNav.doctor];
+  if (a === 'doctor') return ['#/crops', T.crops];
+  if (a === 'help' && b) return ['#/help', T.help];
   if (a === 'water' && b === 'field') return ['#/water', T.water];
   if (a === 'water' && b) return ['#/water', T.water];
   if (a === 'drying' && b === 'm') return ['#/drying/materials', L.d.nav.materials];
@@ -738,6 +754,8 @@ function pageTitle(a, b, c, tab) {
   if (a === 'drying' && b === 'm' && DRY_BY_ID[c]) return mat(DRY_BY_ID[c]).name + app;
   const sub = { water: L.w.nav, drying: L.d.nav }[a];
   if (sub && b) { const k = { fields: 'fields', rain: 'rain', use: 'use', materials: 'materials', plan: 'plan', guide: 'guide' }[b]; if (k && sub[k]) return sub[k] + app; }
+  if (a === 'doctor') return (cropById(b) ? cropById(b).name + ' · ' : '') + L.titles.doctor + app;
+  if (a === 'help' && b && L.h.nav[b]) return L.h.nav[b] + app;
   if (a === 'seasons') return L.titles.seasons + app;
   if (a === 'organic' || a === 'compost') return L.titles.compost + app;
   if (a === 'settings') return L.titles.settings + app;
@@ -860,14 +878,14 @@ $('#placeInput').addEventListener('input', e => {
 
 /* ---------- Android app mode (Material Design 3, from the shared Kolam M3 kit) ----------
    Only inside the Android app (or ?app=android); in a browser KolamM3.init returns a stub. */
-const TAB_IDS = ['home', 'crops', 'water', 'drying'];
-const TAB_HREF = { home: '#/', crops: '#/crops', water: '#/water', drying: '#/drying' };
+const TAB_IDS = ['home', 'crops', 'water', 'drying', 'help'];
+const TAB_HREF = { home: '#/', crops: '#/crops', water: '#/water', drying: '#/drying', help: '#/help' };
 const m3Actions = () => [
   { id: 'm3Place', icon: 'location_on', label: L.placeTitle, onClick: () => $('#placeBtn').click() },
   { id: 'm3Profile', icon: 'account_circle', label: L.titles.profile, href: '#/profile' },
   { id: 'm3Settings', icon: 'settings', label: L.titles.settings, href: '#/settings' },
 ];
-const M3_ICON = { home: 'dashboard', crops: 'eco', water: 'water_drop', drying: 'solar_power' };
+const M3_ICON = { home: 'dashboard', crops: 'eco', water: 'water_drop', drying: 'solar_power', help: 'support_agent' };
 const m3 = window.KolamM3 ? KolamM3.init({
   primary: '#0077b6', title: 'FarmerFriend',
   destinations: TAB_IDS.map(id => ({ id, label: L.tabs[id], icon: M3_ICON[id], href: TAB_HREF[id] })),
@@ -886,7 +904,7 @@ m3Relabel();
 /* ---------- iOS app mode (Apple HIG, from the shared Kolam iOS kit) ----------
    Only inside the iOS app (FarmerFriend-iOS shell) or with ?app=ios; KolamIOS.init returns null in a browser. */
 const svgUse = id => `<svg class="ios-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-${id}"/></svg>`;
-const IOS_ICON = { home: 'square.grid.2x2', crops: 'leaf', water: svgUse('drop'), drying: svgUse('dryhouse') };
+const IOS_ICON = { home: 'square.grid.2x2', crops: 'leaf', water: svgUse('drop'), drying: svgUse('dryhouse'), help: svgUse('help') };
 const IOS_TABS = () => TAB_IDS.map(id => ({ id, label: L.tabs[id], icon: IOS_ICON[id], href: TAB_HREF[id] }));
 const iosActions = () => [
   { id: 'iosPlace', icon: svgUse('pin'), label: L.placeTitle, onClick: () => $('#placeBtn').click() },
