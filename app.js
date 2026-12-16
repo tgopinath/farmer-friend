@@ -684,6 +684,8 @@ function route() {
     else if (b === 'prices') { html = viewPrices(); after = bindPrices; }
     else if (b === 'expert') html = viewExpert();
     else if (b === 'buy') html = viewBuy();
+    else if (b === 'ask') { html = viewAsk(); after = bindAsk; }
+    else if (b === 'community') { html = viewCommunity(); after = bindCommunity; }
     else html = viewHelp();
   }
   else if (a === 'settings') { html = viewSettings(); }
@@ -710,7 +712,7 @@ function route() {
 // Sidebar (wide screens): the open section lists its own pages under its name.
 function sideSubItems(tab) {
   if (tab === 'crops') return [['crops', '#/crops', L.cropsNav.crops], ['seasons', '#/seasons', L.cropsNav.seasons], ['compost', '#/organic', L.cropsNav.compost], ['doctor', '#/doctor', L.cropsNav.doctor]];
-  if (tab === 'help') return [['overview', '#/help', L.h.nav.overview], ['schemes', '#/help/schemes', L.h.nav.schemes], ['prices', '#/help/prices', L.h.nav.prices], ['expert', '#/help/expert', L.h.nav.expert], ['buy', '#/help/buy', L.h.nav.buy]];
+  if (tab === 'help') return [['overview', '#/help', L.h.nav.overview], ['ask', '#/help/ask', L.h.nav.ask], ['community', '#/help/community', L.h.nav.community], ['schemes', '#/help/schemes', L.h.nav.schemes], ['prices', '#/help/prices', L.h.nav.prices], ['expert', '#/help/expert', L.h.nav.expert], ['buy', '#/help/buy', L.h.nav.buy]];
   if (tab === 'water') return [['today', '#/water', L.w.nav.today], ['fields', '#/water/fields', L.w.nav.fields], ['rain', '#/water/rain', L.w.nav.rain], ['use', '#/water/use', L.w.nav.use]];
   if (tab === 'drying') return [['today', '#/drying', L.d.nav.today], ['materials', '#/drying/materials', L.d.nav.materials], ['plan', '#/drying/plan', L.d.nav.plan], ['guide', '#/drying/guide', L.d.nav.guide]];
   return [];

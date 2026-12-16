@@ -5,3 +5,4 @@ prototype
 node_modules
 tests
 .smoke
+firebase

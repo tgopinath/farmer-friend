@@ -3,13 +3,13 @@
 // Crop and recipe photos are warmed into the image cache in the background; other photos are cached as
 // they are seen. The API (/api/) is never cached. tools/check-offline.mjs checks this list against index.html.
 importScripts('sw-assets.js');
-const SHELL = 'ff-shell-v16-help', IMG = 'ff-img-v2';
+const SHELL = 'ff-shell-v17-live', IMG = 'ff-img-v2';
 const FILES = ['./', 'index.html', 'kolam/tokens.css', 'styles.css', 'sections.css', 'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png',
   'images.js', 'media.js', 'media-inputs.js', 'images-local.js', 'videos.js', 'media-more-1.js', 'media-more-2.js', 'videos-more.js', 'captions-ta.js',
   'data-crops.js', 'data-crops-more-1.js', 'data-crops-more-2.js', 'data-crops-more-3.js', 'data-crops-more-4.js', 'data-compost.js', 'sources.js',
   'data-ta-crops-1.js', 'data-ta-crops-2.js', 'data-ta-compost.js', 'data-water.js', 'data-ta-water.js', 'data-dry.js', 'data-ta-dry.js', 'data-help.js',
   'lib/wx.js', 'lib/water.js', 'lib/dry.js', 'lib/attention.js', 'lib/farmstore.js', 'lib/doctor.js',
-  'i18n.js', 'i18n-more.js', 'app.js', 'ui.js', 'views-water.js', 'views-dry.js', 'views-today.js', 'views-help.js', 'boot.js', 'geo-bridge.js'];
+  'i18n.js', 'i18n-more.js', 'app.js', 'ui.js', 'views-water.js', 'views-dry.js', 'views-today.js', 'views-help.js', 'views-live.js', 'boot.js', 'geo-bridge.js'];
 // Fonts and the Kolam app kits come from other sites; cached when they can be, never blocking install.
 const EXTRA = ['https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;0,900;1,400&family=Noto+Sans+Tamil:wght@400..700&display=swap',
   'https://tgopinath.github.io/kolam-design-system/m3/kolam-m3.js', 'https://tgopinath.github.io/kolam-design-system/m3/kolam-m3.css',

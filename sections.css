@@ -481,3 +481,35 @@ html.k-android .profile-btn, html.k-ios .profile-btn { display: none; }
 .scheme-list > *, .help-grid > *, .sym-list > * { min-width: 0; }
 .src-line, .scheme-body p, .panel-head p { overflow-wrap: anywhere; }
 .src-line .link { display: inline; white-space: normal; font-size: 13px; }
+
+/* ---------- Live services: mandi prices, Ask AI, community ---------- */
+.live-prices { margin: 16px 0; }
+.live-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: end; }
+@media (max-width: 640px) { .live-form { grid-template-columns: 1fr; } }
+.table-wrap { overflow-x: auto; margin-top: 14px; -webkit-overflow-scrolling: touch; }
+.price-table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 520px; }
+.price-table th { text-align: left; font-size: 12px; color: var(--ink-2); padding: 8px; border-bottom: 1.5px solid var(--line-strong); }
+.price-table td { padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.price-table td small { display: block; color: var(--ink-2); }
+.ask-log { display: flex; flex-direction: column; gap: 10px; max-height: 55vh; overflow-y: auto; margin-bottom: 12px; }
+.ask-log:empty { display: none; }
+.ask-msg { max-width: 88%; padding: 10px 14px; border-radius: var(--radius-md); background: var(--surface); border: 1px solid var(--line); }
+.ask-msg.me { align-self: flex-end; background: var(--info-soft); border-color: transparent; }
+.ask-msg small { display: block; font-size: 12px; font-weight: 700; color: var(--ink-2); margin-bottom: 4px; }
+.ask-msg p { margin: 0; line-height: 1.5; overflow-wrap: anywhere; }
+.ask-form textarea, .comm-form textarea, .comm-reply textarea, .comm-form input { width: 100%; padding: 12px 14px; border-radius: var(--radius-md); border: 1.5px solid var(--line-strong); background: var(--surface); font: inherit; color: var(--ink); resize: vertical; box-sizing: border-box; }
+.comm-form { display: flex; flex-direction: column; gap: 12px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 480px) { .two-col { grid-template-columns: 1fr; } }
+.comm-q { margin-bottom: 10px; }
+.comm-q > summary { display: flex; align-items: center; gap: 12px; padding: 14px 16px; cursor: pointer; list-style: none; }
+.comm-q > summary::-webkit-details-marker { display: none; }
+.comm-q summary b { display: block; overflow-wrap: anywhere; }
+.comm-q summary small, .comm-mine small, .mod-item small { display: block; color: var(--ink-2); font-size: 13px; margin-top: 4px; }
+.comm-q[open] .chev { transform: rotate(90deg); }
+.comm-a, .comm-reply { padding: 0 16px 14px; }
+.comm-ans { padding: 10px 0; border-top: 1px solid var(--line); }
+.comm-ans p { margin: 0 0 4px; overflow-wrap: anywhere; }
+.comm-ans small { color: var(--ink-2); font-size: 13px; }
+.comm-mine, .mod-item { margin-bottom: 10px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

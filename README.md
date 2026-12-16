@@ -22,11 +22,15 @@ The app opens with a sample farm so every section can be tried; Settings starts 
 
 On a computer the sections sit in a left sidebar (Dashboard, Crops, Water, Drying, Help) with each section's pages under it; phones use the bottom tab bar. The language switch is in Settings. Profile is a guest login for now: your name, farm name and village stay on the device.
 
-### What the Help section does not do (on purpose)
+### Live services under Help (each behind a server route; the key never reaches the phone)
 
-- **Market prices are links, not numbers.** The free data.gov.in / Agmarknet price API needs an API key on every request (checked 15 Dec 2026: a call without a key returns "Authorization field missing"), and a key cannot be kept secret inside a public web app. So FarmerFriend shows no prices; it links to Agmarknet, e-NAM and the TN Uzhavar Sandhai price pages and tells you what crop name to search for.
-- **No AI chat.** The "Ask an expert" page lists free official helplines instead.
-- **No community server.** Farmers share guides and tips through their own WhatsApp.
+- **Today's mandi prices:** `api/mandi.js` asks the Agmarknet "current daily price" dataset on data.gov.in and shows min, max and modal price per market, as published. Needs `DATA_GOV_IN_KEY` (free key from data.gov.in) in the Vercel project; until then the page says so and keeps the links to Agmarknet, e-NAM and Uzhavar Sandhai.
+- **Ask AI:** `api/ask.js` sends the question to Google's Gemini API with farm-safety instructions (no chemical doses, prices or scheme amounts from memory; point to KVK / Kisan Call Centre). Needs `GEMINI_API_KEY` (optional `GEMINI_MODEL`). Without it the page says AI answers are not switched on.
+- **Farmer community:** a moderated Q&A board on Firestore (project gopinath-apps, collections `ff_questions` with an `answers` subcollection, `ff_mods`, `ff_reports`). Posts start as pending; a moderator approves or hides them. Rules are in `firebase/ff.rules` (the ff_ block of the shared rules file). Needs `FIREBASE_WEB_CONFIG` (the public web config JSON) in Vercel, Anonymous sign-in on, the ff_ block merged into the live rules, and a moderator's device id added as a doc in `ff_mods`.
+- **Disease from a photo:** not done. No openly licensed plant-disease model has been tested on field photos of Tamil Nadu crops; the Crop doctor works from symptoms instead.
+
+### Still not done (on purpose)
+
 - **No shop, ads or affiliate links.** "Buy inputs" links only to government and cooperative sources.
 - **Schemes change.** Every scheme shows the date it was checked and asks farmers to confirm on the official site. Re-check them when you update `HELP_CHECKED` in `data-help.js`.
 
@@ -45,3 +49,9 @@ Plain HTML/CSS/JS, no build step. Run locally with `python3 -m http.server` and 
 - After adding crop or recipe photos run `node tools/sw-assets.mjs` so they are cached for offline use
 
 How it is built (system, data flow, shells, deploy): [ARCHITECTURE.md](ARCHITECTURE.md)
+
+## Tests
+
+- `node --test tests/*.mjs`: logic, Help data, and the keyed routes with the outside services mocked.
+- `node tools/smoke.mjs`: every screen in headless Chrome.
+- In `firebase/` (`npm install` once, Java 11+): `npm run test:rules` (ff_ rules on the emulator) and `npm run test:e2e` (Ask AI, mandi prices and the community board end to end in headless Chrome against the Auth and Firestore emulators).

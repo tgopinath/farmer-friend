@@ -3,7 +3,7 @@
 // Data is in data-help.js (English and Tamil side by side); interface text is L.h (i18n-more.js).
 
 const hx = o => (o ? o[LANG] || o.en : '');
-const helpNav = on => subnav([['overview', '#/help', L.h.nav.overview], ['schemes', '#/help/schemes', L.h.nav.schemes], ['prices', '#/help/prices', L.h.nav.prices],
+const helpNav = on => subnav([['overview', '#/help', L.h.nav.overview], ['ask', '#/help/ask', L.h.nav.ask], ['community', '#/help/community', L.h.nav.community], ['schemes', '#/help/schemes', L.h.nav.schemes], ['prices', '#/help/prices', L.h.nav.prices],
   ['expert', '#/help/expert', L.h.nav.expert], ['buy', '#/help/buy', L.h.nav.buy]], on, L.tabs.help);
 const checkedOn = () => new Date(HELP_CHECKED + 'T00:00').toLocaleDateString(L.locale, { day: 'numeric', month: 'long', year: 'numeric' });
 const checkedNote = () => `<p class="sample-note">${icon('alert')}<span>${esc(L.h.checked(checkedOn()))}</span></p>`;
@@ -34,6 +34,8 @@ function viewHelp() {
       <div class="row-btns">${telLink(EXPERTS[0].phone, EXPERTS[0].show)}</div></section>
     <div class="help-grid">
       ${card('#/doctor', 'bug', L.h.doctor, L.h.doctorSub)}
+      ${card('#/help/ask', 'chat', L.h.askTitle, L.h.askSub)}
+      ${card('#/help/community', 'help', L.h.commTitle, L.h.commSub)}
       ${card('#/help/schemes', 'shield', L.h.nav.schemes, L.h.schemesSub(SCHEMES.length))}
       ${card('#/help/prices', 'scale', L.h.nav.prices, L.h.pricesSub)}
       ${card('#/help/expert', 'phone', L.h.nav.expert, L.h.expertSub)}
@@ -80,12 +82,14 @@ function viewPrices() {
     <section class="card panel"><label class="field"><span>${esc(L.h.pricesPick)}</span>
       <select id="priceCrop"><option value="">${esc(L.h.anyCrop)}</option>${CROPS.filter(x => !x.custom).map(x => `<option value="${x.id}" ${x.id === pick ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
       ${c ? `<p class="price-hint">${icon('search')}<span>${esc(L.h.searchFor(enName(c.id).split(' (')[0]))}</span></p>` : ''}</section>
+    ${liveMandiHtml(c)}
     <ul class="card rows link-rows">${PRICE_LINKS.map(p => `<li><a href="${esc(p.url)}" target="_blank" rel="noopener"><span class="tile">${icon('scale')}</span><div><b>${esc(hx(p.name))}</b><small>${esc(hx(p.how))}</small></div><span aria-hidden="true" class="ext">↗</span></a></li>`).join('')}</ul>
     <p class="muted fine">${esc(L.h.pricesNote)}</p>
   </div>`;
 }
 function bindPrices() {
   $('#priceCrop').addEventListener('change', e => { store.set('priceCrop', e.target.value); rerender(); });
+  bindLiveMandi();
 }
 
 /* ---------- Ask an expert ---------- */

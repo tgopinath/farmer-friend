@@ -1,0 +1,46 @@
+    // ── FARMERFRIEND COMMUNITY (begin) — every collection is prefixed ff_.
+    // A moderated farmer Q&A board. Anyone can read approved questions and answers. Signed-in farmers
+    // (anonymous auth is enough) post questions and answers as 'pending'; a moderator (a uid listed in
+    // ff_mods, added by hand in the console) approves or hides them. Authors can see and delete their own.
+    function ffMod() { return request.auth != null && exists(/databases/$(database)/documents/ff_mods/$(request.auth.uid)); }
+    function ffMine(d) { return request.auth != null && d.uid == request.auth.uid; }
+    function ffStr(d, k, lo, hi) { return d[k] is string && d[k].size() >= lo && d[k].size() <= hi; }
+    function ffOpt(d, k, hi) { return !(k in d) || (d[k] is string && d[k].size() <= hi); }
+    function ffNew(d, lo, hi) {
+      return request.auth != null && d.uid == request.auth.uid && d.status == 'pending' && d.createdAt == request.time
+        && ffStr(d, 'text', lo, hi) && ffStr(d, 'name', 1, 40);
+    }
+    function ffModeration() {
+      return ffMod() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'answers'])
+        && request.resource.data.status in ['pending', 'approved', 'hidden']
+        && request.resource.data.answers is int && request.resource.data.answers >= 0;
+    }
+    match /ff_mods/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+    match /ff_questions/{qid} {
+      allow read: if resource.data.status == 'approved' || ffMine(resource.data) || ffMod();
+      allow create: if ffNew(request.resource.data, 10, 1000)
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'text', 'crop', 'district', 'status', 'createdAt', 'answers'])
+        && request.resource.data.answers == 0
+        && ffOpt(request.resource.data, 'crop', 40) && ffOpt(request.resource.data, 'district', 40);
+      allow update: if ffModeration();
+      allow delete: if ffMod() || ffMine(resource.data);
+      match /answers/{aid} {
+        allow read: if resource.data.status == 'approved' || ffMine(resource.data) || ffMod();
+        allow create: if ffNew(request.resource.data, 2, 1500)
+          && request.resource.data.keys().hasOnly(['uid', 'name', 'text', 'status', 'createdAt', 'answers'])
+          && request.resource.data.answers == 0
+          && get(/databases/$(database)/documents/ff_questions/$(qid)).data.status == 'approved';
+        allow update: if ffModeration();
+        allow delete: if ffMod() || ffMine(resource.data);
+      }
+    }
+    match /ff_reports/{id} {
+      allow create: if request.auth != null && request.resource.data.keys().hasOnly(['uid', 'path', 'reason', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid && request.resource.data.createdAt == request.time
+        && ffStr(request.resource.data, 'path', 3, 200) && ffStr(request.resource.data, 'reason', 1, 300);
+      allow read, delete: if ffMod();
+    }
+    // ── FARMERFRIEND COMMUNITY (end)

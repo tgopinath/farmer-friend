@@ -223,6 +223,9 @@ A SwiftUI `WKWebView` shell in `FarmerFriend-iOS` from the Kolam iOS template: `
 | Wikipedia (en, ta) | Summaries for any-plant pages, Tamil search through language links | Free, no key |
 | YouTube | Vetted "how to" videos, embedded from youtube-nocookie.com only when tapped | Free embeds |
 | Vercel Blob | Admin-added plants and photos | Vercel project storage |
+| data.gov.in (Agmarknet) | Today's mandi prices, through `api/mandi.js` | Free, key `DATA_GOV_IN_KEY` on the server |
+| Google Gemini API | Ask AI answers, through `api/ask.js` | Key `GEMINI_API_KEY` on the server |
+| Firestore (gopinath-apps) | Moderated community board, `ff_` collections | Public web config from `api/fbconfig.js`; access by `firebase/ff.rules` |
 
 The original 30 crops and 10 inputs were fact-checked claim by claim: 506 claims, 312 correct, 112 approximately right, 20 wrong (all fixed) and 62 that could not be verified. The report is in the app at `#/sources`. The 48 later crops carry their own source links but were not part of that count.
 
